@@ -49,9 +49,15 @@ function layout(W: number, compact: boolean): Layout {
       const cx = scale(row.perGbHundredths / 100);
       let k = 0;
       let cy = mid;
+      // Dodge vertically, but never past the lane edge (keep half a mark of margin).
+      const laneTop = laneY(li) + (compact ? 18 : 0);
+      const laneBottom = laneY(li) + LANE_H;
+      const maxOff = Math.max(0, Math.min(mid - laneTop, laneBottom - mid) - R * 1.5);
       while (placed.some((m) => Math.hypot(m.cx - cx, m.cy - cy) < R * 2.1) && k < 12) {
         k += 1;
-        cy = mid + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * R * 1.9;
+        const off = Math.min(Math.ceil(k / 2) * R * 1.9, maxOff);
+        cy = mid + (k % 2 ? -1 : 1) * off;
+        if (off === maxOff && k > 2) break;
       }
       const m = { row, cx, cy };
       placed.push(m);
@@ -65,7 +71,8 @@ const layouts: Array<[Layout, string]> = [
   [layout(340, true), 'block sm:hidden'],
 ];
 
-const hollow = (r: Row) => r.obs.availability !== 'in_stock' || r.obs.kind === 'sold_comp' || r.landedMinor === null;
+// Fill encodes stock state only; a dashed outline encodes unknown landed price.
+const hollow = (r: Row) => r.obs.availability !== 'in_stock' || r.obs.kind === 'sold_comp';
 const color = (r: Row) =>
   r.segment === 'sold_comp' ? '#2F4B7C' : r.segment === 'c2c_fixed' || r.segment === 'auction_bid' ? '#B8860B' : r.segment === 'retail_in_stock' ? '#C8553D' : '#5B6770';
 
@@ -115,6 +122,7 @@ const descId = `fig${figNo}-desc`;
         <path
           d={shapePath(row.obs.evidence_grade, cx, cy)}
           fill={hollow(row) ? '#F7F5F0' : color(row)}
+          fill-opacity={!hollow(row) && row.landedMinor === null ? 0.35 : undefined}
           stroke={color(row)}
           stroke-width="1.8"
           stroke-dasharray={row.landedMinor === null ? '3 2' : undefined}
@@ -132,7 +140,7 @@ const descId = `fig${figNo}-desc`;
     <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" fill="#5B6770" /></svg> {t(locale, 'grade.search_verified')}</li>
     <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0.5L13.5 7L7 13.5L0.5 7z" fill="#5B6770" /></svg> {t(locale, 'grade.import_only')}</li>
     <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#F7F5F0" stroke="#5B6770" stroke-width="1.6" /></svg> {t(locale, 'avail.out_of_stock')} / {t(locale, 'avail.sold')}</li>
-    <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#F7F5F0" stroke="#5B6770" stroke-width="1.6" stroke-dasharray="3 2" /></svg> {t(locale, 'price.shipping_unknown')}</li>
+    <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#5B6770" fill-opacity="0.35" stroke="#5B6770" stroke-width="1.6" stroke-dasharray="3 2" /></svg> {t(locale, 'avail.in_stock')} · {t(locale, 'price.shipping_unknown')}</li>
   </ul>
   <p class="mt-2 text-xs text-[var(--color-ink-soft)]">{t(locale, 'fig.source', { id: snapshotId })}</p>
 </figure>

@@ -83,3 +83,33 @@ describe('tier summary chunk', () => {
     expect(oos.sold.n).toBe(1);
   });
 });
+
+describe('tier card branches (launch review)', () => {
+  it('in stock with unknown landed price is not reported as out of stock', async () => {
+    const { tierSummary } = await import('../src/lib/selectors.ts');
+    const s = golden();
+    Object.assign(s.observations[0], { shipping_state: 'unknown' });
+    const t = tierSummary(buildView(s, null, contracts), 128);
+    expect(t.retailInStock).toBe(1);
+    expect(t.lowestInStock).toBeNull();
+    expect(t.lowestInStockUnknownLanded?.knownMinor).toBe(517800);
+  });
+  it('a tier with only sold comps has zero retail offers', async () => {
+    const { tierSummary } = await import('../src/lib/selectors.ts');
+    const s = golden();
+    s.observations = s.observations.filter((o) => o.kind === 'sold_comp');
+    const t = tierSummary(buildView(s, null, contracts), 128);
+    expect(t.retailOffers).toBe(0);
+    expect(t.lowestListed).toBeNull();
+    expect(t.sold.n).toBe(1);
+  });
+  it('prefers an exact out-of-stock price over an unknown-landed subtotal for the listed reference', async () => {
+    const { tierSummary } = await import('../src/lib/selectors.ts');
+    const s = golden();
+    Object.assign(s.observations[0], { shipping_state: 'unknown', availability: 'in_stock', item_subtotal_minor: 100000 });
+    s.observations.push({ ...s.observations[0], observation_id: observationId('oos-exact'), offer_key: 'f_cccccccccccccccc', availability: 'out_of_stock', shipping_state: 'included', item_subtotal_minor: 300000 });
+    const t = tierSummary(buildView(s, null, contracts), 128);
+    expect(t.lowestListed?.landedMinor).toBe(300000);
+    expect(t.lowestInStockUnknownLanded?.knownMinor).toBe(100000);
+  });
+});

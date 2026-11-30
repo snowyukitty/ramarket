@@ -10,6 +10,13 @@ memory prices observed at Japanese retailers and secondhand markets, published a
   a price guarantee, purchase advice, or an affiliate offer.
 - No merchant photos, no scraping, no affiliate links, no tracking scripts.
 
+## How the site is organised
+
+Summary first, detail one click below: a generated status line, one card per capacity,
+one cross-capacity figure, how-to-read notes and tools on the home page; full tables on
+the capacity pages; part dossiers below those. See
+[docs/information-design.md](docs/information-design.md).
+
 ## What is in this repository
 
 | Path | Purpose |
@@ -19,6 +26,7 @@ memory prices observed at Japanese retailers and secondhand markets, published a
 | `src/` | Astro site, build-time SVG figures, Svelte islands |
 | `scripts/` | Snapshot ingest (Gate 2) and publish-safety checks |
 | `tests/` | Contract, ingest, calculator, freshness and leak tests |
+| `docs/` | Information design and chunking rules |
 
 Snapshots are produced by an upstream, operator-attested research workflow and enter
 this repository only through `npm run ingest`, which validates the schema, the

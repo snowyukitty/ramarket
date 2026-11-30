@@ -56,12 +56,14 @@ const tools: Array<[string, Parameters<typeof t>[1], string]> = [
             <div class="mt-3" aria-hidden="true">
               <div class="h-1.5 w-full bg-[var(--color-paper-deep)]"><div class="h-1.5 bg-[var(--color-vermilion)]" style={`width:${Math.round(ratio * 100)}%`}></div></div>
             </div>
-            <p class={`mt-1 text-xs ${s.retailInStock ? '' : 'text-[var(--color-slate)]'}`}>{s.retailInStock ? fill(H.inStockOf, { a: s.retailInStock, b: s.retailOffers }) : H.allOos}</p>
+            <p class={`mt-1 text-xs ${s.retailInStock ? '' : 'text-[var(--color-slate)]'}`}>{s.retailInStock ? fill(H.inStockOf, { a: s.retailInStock, b: s.retailOffers }) : s.retailOffers ? H.allOos : H.noRetail}</p>
             <dl class="mt-4 space-y-3 text-sm">
               {s.lowestInStock ? (
                 <div><dt class="kicker">{H.lowestInStock}</dt><dd class="num text-xl">{price(s.lowestInStock)} <span class="text-xs text-[var(--color-ink-soft)]">{man(locale, s.lowestInStock.landedMinor as number)}</span></dd><dd class="num text-xs text-[var(--color-ink-soft)]">{perGb(s.lowestInStock)} · <span lang="en">{s.lowestInStock.sku.sku_id}</span></dd></div>
-              ) : (
-                <div><dt class="kicker">{H.lowestListed}</dt><dd class="num text-xl text-[var(--color-slate)]">{price(s.lowestListed)}</dd><dd class="num text-xs text-[var(--color-ink-soft)]">{perGb(s.lowestListed)}{s.lowestListed && <> · <span lang="en">{s.lowestListed.sku.sku_id}</span></>}</dd></div>
+              ) : s.lowestInStockUnknownLanded ? (
+                <div><dt class="kicker">{H.inStockUnknownLanded}</dt><dd class="num text-xl">{price(s.lowestInStockUnknownLanded)}</dd><dd class="text-xs text-[var(--color-ink-soft)]">{t(locale, 'price.shipping_unknown')} · <span lang="en" class="num">{s.lowestInStockUnknownLanded.sku.sku_id}</span></dd></div>
+              ) : !s.retailOffers ? null : (
+                <div><dt class="kicker">{H.lowestListed}</dt><dd class="num text-xl text-[var(--color-slate)]">{price(s.lowestListed)}</dd><dd class="num text-xs text-[var(--color-ink-soft)]">{s.lowestListed?.landedMinor === null ? t(locale, 'price.shipping_unknown') : perGb(s.lowestListed)}{s.lowestListed && <> · <span lang="en">{s.lowestListed.sku.sku_id}</span></>}</dd></div>
               )}
               <div class="flex justify-between gap-2 border-t hairline pt-2"><dt>{H.soldMedian}</dt><dd class="num">{s.sold.median !== null ? yen(s.sold.median) : H.noData} <span class="text-xs text-[var(--color-ink-soft)]">n={s.sold.n}</span></dd></div>
               <div class="flex flex-wrap justify-between gap-x-2"><dt>{H.c2cMedian}</dt><dd class="num">{s.c2cAsking.median !== null ? yen(s.c2cAsking.median) : H.noData} <span class="text-xs text-[var(--color-ink-soft)]">n={s.c2cAsking.n}</span></dd>{s.c2cUnknownLanded > 0 && <dd class="basis-full text-xs text-[var(--color-slate)]">{fill(H.unknownExcluded, { n: s.c2cUnknownLanded })}</dd>}</div>

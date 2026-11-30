@@ -161,11 +161,14 @@ function pointerFor(snapshotId: string, s: Snapshot, histSha: string, pitName: s
 }
 
 /** Published content without a pointer is ambiguous (lost pointer vs. interrupted first run). */
-function checkNoOrphanedHistory(dataDir: string, ownSnapshot: string): void {
+function checkNoOrphanedHistory(dataDir: string, ownSnapshot: string, ownPit: string): void {
   const snaps = join(dataDir, 'snapshots');
   const files = existsSync(snaps) ? io('ingest.read_failed', () => readdirSync(snaps)).filter((f) => f.endsWith('.json')) : [];
-  // The only acceptable leftover is this very snapshot from an interrupted first ingest.
+  // The only acceptable leftovers are this very ingest's own files from an
+  // interrupted first run; anything else means a published pointer was lost.
   if (files.some((f) => f !== ownSnapshot)) fail('latest', 'ingest.pointer_missing');
+  const pits = io('ingest.read_failed', () => readdirSync(dataDir)).filter((f) => /^point-in-time-[0-9a-f]{12}\.json$/.test(f));
+  if (pits.some((f) => f !== ownPit)) fail('latest', 'ingest.pointer_missing');
 }
 
 /** Under the lock: drop stale point-in-time files and every interrupted temp file. */
@@ -247,7 +250,7 @@ async function ingestInner(opts: IngestOptions): Promise<IngestResult> {
   }
   try {
     const latest = readLatest(opts.dataDir);
-    if (!latest) checkNoOrphanedHistory(opts.dataDir, `${snapshotId}.json`);
+    if (!latest) checkNoOrphanedHistory(opts.dataDir, `${snapshotId}.json`, pitName);
     if (latest) {
       const prevGen = Date.parse(latest.generated_at);
       const nextGen = Date.parse(historical.generated_at);

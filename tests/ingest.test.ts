@@ -394,6 +394,14 @@ describe('review round 3 regressions', () => {
     expect(await rule(run(dir, golden()))).toContain('ingest.pointer_missing');
   });
 
+  it('MISSING-PIT-CONFLICT: a lost pointer plus a different current capture at the same instant fails closed', async () => {
+    const dir = tempDataDir();
+    await run(dir, withAmazon(golden()));
+    rmSync(join(dir, 'latest.json'));
+    expect(await rule(run(dir, withAmazon(golden(), 590000)))).toContain('ingest.pointer_missing');
+    expect((await run(dir, withAmazon(golden()))).status).toBe('written'); // identical replay restores the pointer
+  });
+
   it('MISSING-POINTER-ROLLBACK: an interrupted first ingest can be retried', async () => {
     const dir = tempDataDir();
     await expect(run(dir, golden(), { crashBeforePointer: true })).rejects.toThrow(/simulated_crash/);

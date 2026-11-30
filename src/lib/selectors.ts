@@ -199,6 +199,8 @@ export interface TierSummary {
   retailOffers: number;
   retailInStock: number;
   lowestInStock: Row | null;
+  /** In stock when observed but landed price unknown: cheapest known subtotal. */
+  lowestInStockUnknownLanded: Row | null;
   /** Cheapest retail asking price regardless of stock — a reference when everything is sold out. */
   lowestListed: Row | null;
   sold: Stat;
@@ -212,10 +214,11 @@ export interface TierSummary {
 export function tierSummary(view: MarketView, gb: number): TierSummary {
   const current = byTierRows(view.current, gb);
   const retail = current.filter((r) => r.segment === 'retail_in_stock' || r.segment === 'retail_out_of_stock');
-  const priced = exactJpy(retail).length ? exactJpy(retail) : retail.filter((r) => r.obs.currency === 'JPY');
-  const lowestListed = priced.length
-    ? priced.reduce((a, b) => ((a.landedMinor ?? a.knownMinor) <= (b.landedMinor ?? b.knownMinor) ? a : b))
-    : null;
+  const cheapest = (rows: Row[]) => (rows.length ? rows.reduce((a, b) => ((a.landedMinor ?? a.knownMinor) <= (b.landedMinor ?? b.knownMinor) ? a : b)) : null);
+  // Exact landed prices first; known subtotals only when no exact price exists.
+  const jpyRetail = retail.filter((r) => r.obs.currency === 'JPY');
+  const lowestListed = cheapest(exactJpy(retail)) ?? cheapest(jpyRetail);
+  const lowestInStockUnknownLanded = cheapest(jpyRetail.filter((r) => r.segment === 'retail_in_stock' && r.landedMinor === null));
   const k = kpis(view, gb);
   const tierRows = byTierRows(view.rows, gb);
   const latest = tierRows.reduce<string | null>((m, r) => (m === null || r.obs.observed_at > m ? r.obs.observed_at : m), null);
@@ -224,6 +227,7 @@ export function tierSummary(view: MarketView, gb: number): TierSummary {
     retailOffers: retail.length,
     retailInStock: retail.filter((r) => r.segment === 'retail_in_stock').length,
     lowestInStock: k.lowestRetailInStock,
+    lowestInStockUnknownLanded,
     lowestListed,
     sold: k.sold,
     c2cAsking: k.c2cAsking,
