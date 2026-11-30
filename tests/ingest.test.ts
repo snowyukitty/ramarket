@@ -426,14 +426,23 @@ describe('review round 3 regressions', () => {
     writeFileSync(join(dir, pitName), pitText);
     writeFileSync(join(dir, 'latest.json'), JSON.stringify({ ...latest, snapshot_id: id, path: `snapshots/${id}.json`, sha256: sha, point_in_time: { path: pitName, sha256: pitSha } }, null, 2) + '\n');
     expect(() => loadPublished(dir)).toThrow(/envelope\.not_canonical/);
+  });
+
+  it('PUBLIC-BYTES-DUPLICATE-MEMBERS: a duplicate member in an otherwise loadable pointer is rejected', async () => {
+    const dir = tempDataDir();
+    await run(dir, golden());
+    expect(loadPublished(dir)).not.toBeNull(); // control: loads before tampering
     const ptr = readFileSync(join(dir, 'latest.json'), 'utf8').replace('"dataset": "fixture"', `"dataset": "${CANARY.notes}", "dataset": "fixture"`);
     writeFileSync(join(dir, 'latest.json'), ptr);
+    let caught: unknown = null;
     try {
       loadPublished(dir);
-      throw new Error('expected failure');
     } catch (e) {
-      expect((e as Error).message).not.toContain(CANARY.notes);
+      caught = e;
     }
+    expect(caught).toBeInstanceOf(ValidationError);
+    expect((caught as ValidationError).issues.map((i) => i.rule)).toContain('envelope.not_canonical');
+    expect((caught as Error).message + JSON.stringify((caught as ValidationError).issues)).not.toContain(CANARY.notes);
   });
 
   it('LOAD-CROSS-PARTITION-IDENTITY: a PIT row cannot reuse a historical offer key', async () => {

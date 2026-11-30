@@ -198,6 +198,8 @@ export interface TierSummary {
   /** Retail offers in their latest observed state (JP, form factor verified, asking price). */
   retailOffers: number;
   retailInStock: number;
+  /** Retail offers explicitly observed out of stock. */
+  retailOutOfStock: number;
   lowestInStock: Row | null;
   /** In stock when observed but landed price unknown: cheapest known subtotal. */
   lowestInStockUnknownLanded: Row | null;
@@ -213,7 +215,17 @@ export interface TierSummary {
 /** One summary chunk per capacity tier: the numbers a reader needs before any chart. */
 export function tierSummary(view: MarketView, gb: number): TierSummary {
   const current = byTierRows(view.current, gb);
-  const retail = current.filter((r) => r.segment === 'retail_in_stock' || r.segment === 'retail_out_of_stock');
+  // Every Japanese retail listing in its latest state, whatever its availability,
+  // so unknown stock stays in the denominator instead of vanishing.
+  const retail = current.filter(
+    (r) =>
+      r.obs.kind === 'listing' &&
+      (r.store.channel === 'retail' || r.store.channel === 'marketplace') &&
+      r.store.country === 'JP' &&
+      r.obs.form_factor_verified &&
+      !r.obs.preorder &&
+      r.obs.price_basis === 'asking',
+  );
   const cheapest = (rows: Row[]) => (rows.length ? rows.reduce((a, b) => ((a.landedMinor ?? a.knownMinor) <= (b.landedMinor ?? b.knownMinor) ? a : b)) : null);
   // Exact landed prices first; known subtotals only when no exact price exists.
   const jpyRetail = retail.filter((r) => r.obs.currency === 'JPY');
@@ -226,6 +238,7 @@ export function tierSummary(view: MarketView, gb: number): TierSummary {
     gb,
     retailOffers: retail.length,
     retailInStock: retail.filter((r) => r.segment === 'retail_in_stock').length,
+    retailOutOfStock: retail.filter((r) => r.obs.availability === 'out_of_stock').length,
     lowestInStock: k.lowestRetailInStock,
     lowestInStockUnknownLanded,
     lowestListed,

@@ -113,3 +113,22 @@ describe('tier card branches (launch review)', () => {
     expect(t.lowestInStockUnknownLanded?.knownMinor).toBe(100000);
   });
 });
+
+describe('unknown retail availability stays in the denominator', () => {
+  it('only-unknown and mixed tiers are not reported as all out of stock or as no retail', async () => {
+    const { tierSummary } = await import('../src/lib/selectors.ts');
+    const only = golden();
+    only.observations[0].availability = 'unknown';
+    const a = tierSummary(buildView(only, null, contracts), 128);
+    expect(a.retailOffers).toBe(1);
+    expect(a.retailInStock).toBe(0);
+    expect(a.retailOutOfStock).toBe(0);
+    const mixed = golden();
+    mixed.observations[0].availability = 'unknown';
+    mixed.observations.push({ ...mixed.observations[0], observation_id: observationId('mixed-oos'), offer_key: 'f_dddddddddddddddd', availability: 'out_of_stock' });
+    const b = tierSummary(buildView(mixed, null, contracts), 128);
+    expect(b.retailOffers).toBe(2);
+    expect(b.retailOutOfStock).toBe(1);
+    expect(b.retailOutOfStock === b.retailOffers).toBe(false);
+  });
+});
