@@ -5,6 +5,7 @@ export const en = {
   'site.tagline': 'RAM market observatory for Japan',
   'site.description': 'Dated observations of DDR5 desktop memory prices in Japan: retail, secondhand and confirmed sales, with methodology and compatibility data.',
   'nav.market': 'Market',
+  'nav.watch': 'Watch',
   'nav.sold': 'Sold',
   'nav.compare': 'Upgrade cost',
   'nav.compat': 'Compatibility',

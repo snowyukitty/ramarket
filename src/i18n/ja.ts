@@ -5,6 +5,7 @@ export const ja = {
   'site.tagline': '日本メモリ市場観測所',
   'site.description': '日付付きで記録した日本の DDR5 デスクトップ用メモリ価格の観測：小売・中古・成約価格と、方法論・互換性データ。',
   'nav.market': '市場',
+  'nav.watch': '監視',
   'nav.sold': '成約',
   'nav.compare': 'アップグレード試算',
   'nav.compat': '互換性',

@@ -1,0 +1,68 @@
+---
+// Evidence cards: tone glyph, a one-line headline, the sentence, and the rows it rests on.
+import { insightLabels } from '../i18n/insights.ts';
+import { localePath, yen, type Locale } from '../i18n/index.ts';
+import { fill } from '../i18n/pages.ts';
+import type { Insight } from '../lib/insights.ts';
+
+interface Props {
+  insights: Insight[];
+  locale: Locale;
+  limit?: number;
+  compact?: boolean;
+}
+const { insights, locale, limit = 99, compact = false } = Astro.props;
+const L = insightLabels(locale);
+const TONE = {
+  positive: { color: '#2F6B4F', bg: '#E8F0EA' },
+  caution: { color: '#A33A22', bg: '#F6E4DE' },
+  watch: { color: '#765400', bg: '#F4ECD8' },
+  info: { color: '#2F4B7C', bg: '#E6EBF3' },
+} as const;
+const storeName = (key: string, rows: Insight['rows']) => {
+  const r = rows.find((x) => x.obs.store_key === key);
+  return r ? (locale === 'en' ? r.store.name_en : r.store.name_ja) : key;
+};
+const money = (k: string, v: number | string) => (typeof v === 'number' && /price|retail|sold|lowest|reference|perGb/i.test(k) ? yen(v) : String(v));
+const sentence = (i: Insight, tpl: string) => {
+  const vars: Record<string, string | number> = { gb: i.gb ?? '' };
+  for (const [k, v] of Object.entries(i.values)) vars[k] = money(k, v);
+  if (typeof i.values.store === 'string') vars.store = storeName(i.values.store, i.rows);
+  if (typeof i.values.premiumBp === 'number') vars.premium = `${(i.values.premiumBp / 100).toFixed(0)}%`;
+  if (typeof i.values.basis === 'string') vars.basis = L.basis[i.values.basis as 'sold_median' | 'in_stock'];
+  return fill(tpl, vars);
+};
+const shown = insights.slice(0, limit);
+---
+<ul class={`grid gap-4 ${compact ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+  {shown.map((i) => {
+    const tone = TONE[i.tone];
+    return (
+      <li class="flex gap-3 border hairline p-4" style={`border-left: 4px solid ${tone.color}`}>
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" class="shrink-0">
+          <circle cx="17" cy="17" r="16" fill={tone.bg} />
+          {i.tone === 'positive' && <path d="M10 17.5l4.5 4.5L24 12.5" fill="none" stroke={tone.color} stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />}
+          {i.tone === 'caution' && <g fill={tone.color}><rect x="15.5" y="9" width="3" height="11" rx="1.5" /><circle cx="17" cy="24.5" r="1.8" /></g>}
+          {i.tone === 'watch' && <g fill="none" stroke={tone.color} stroke-width="2.2"><path d="M7 17c3-5 6.5-7 10-7s7 2 10 7c-3 5-6.5 7-10 7s-7-2-10-7z" /><circle cx="17" cy="17" r="3.2" fill={tone.color} /></g>}
+          {i.tone === 'info' && <g fill={tone.color}><circle cx="17" cy="10.5" r="1.9" /><rect x="15.5" y="14" width="3" height="11" rx="1.5" /></g>}
+        </svg>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold" style={`color: ${tone.color}`}>{L.tone[i.tone]}{i.gb !== null && <span class="num"> · {i.gb} GB</span>}</p>
+          <p class="mt-0.5 font-semibold leading-snug">{sentence(i, L.head[i.kind])}</p>
+          {!compact && <p class="mt-1 text-sm leading-relaxed text-[var(--color-ink-soft)]">{sentence(i, L.body[i.kind])}</p>}
+          <p class="mt-2 text-xs text-[var(--color-ink-soft)]">
+            {L.evidence}:{' '}
+            {i.rows.length > 0 ? (
+              i.rows.slice(0, 3).map((r, k) => (
+                <>{k > 0 && ' · '}<a href={localePath(locale, `/sku/${r.sku.sku_id.toLowerCase()}/`)} lang="en" class="num">{r.sku.sku_id}</a></>
+              ))
+            ) : i.refs.length ? (
+              <a href={localePath(locale, '/guide/am5-2dimm-vs-4dimm/').replace(/^\/(ja|en)/, '')}>AMD</a>
+            ) : null}
+            {i.gb !== null && i.kind !== 'two_dimm_ceiling' && <> · <a href={localePath(locale, `/market/${i.gb}gb/`)}>{i.gb} GB →</a></>}
+          </p>
+        </div>
+      </li>
+    );
+  })}
+</ul>

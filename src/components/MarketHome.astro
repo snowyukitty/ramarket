@@ -3,7 +3,11 @@
 // 1 status line · 2 tier cards · 3 one cross-tier figure · 4 how to read · 5 tools.
 // Full tables live on the tier pages, one click below each card.
 import Base from '../layouts/Base.astro';
+import InsightCards from './InsightCards.astro';
+import PriceBand from './PriceBand.astro';
 import PriceLadder from './PriceLadder.astro';
+import { insightLabels } from '../i18n/insights.ts';
+import { deriveInsights } from '../lib/insights.ts';
 import { TIERS, siteData } from '../data/site.ts';
 import { homeLabels } from '../i18n/home.ts';
 import { fill } from '../i18n/pages.ts';
@@ -16,15 +20,18 @@ interface Props {
 }
 const { locale } = Astro.props;
 const H = homeLabels(locale);
+const I = insightLabels(locale);
 const data = siteData();
 const { view } = data;
 const tiers = TIERS.map((gb) => tierSummary(view, gb)).filter((s) => view.rows.some((r) => r.sku.kit_gb === s.gb));
+const insights = deriveInsights(view, data.contracts, TIERS);
 const stores = new Set(view.rows.map((r) => r.obs.store_key)).size;
 const offers = tiers.reduce((a, s) => a + s.retailOffers, 0);
 const inStock = tiers.reduce((a, s) => a + s.retailInStock, 0);
 const price = (r: Row | null) => (r ? yen(r.landedMinor ?? r.knownMinor) : H.noData);
 const perGb = (r: Row | null) => (r ? fill(H.perGb, { v: yen(Math.round(r.perGbHundredths / 100)) }) : '');
 const tools: Array<[string, Parameters<typeof t>[1], string]> = [
+  ['/watch/', 'nav.watch', I.watchLede],
   ['/compare/', 'nav.compare', H.toolCompare],
   ['/compat/', 'nav.compat', H.toolCompat],
   ['/guide/', 'nav.guides', H.toolGuides],
@@ -75,10 +82,21 @@ const tools: Array<[string, Parameters<typeof t>[1], string]> = [
     </ul>
   </section>
 
-  <!-- 3 · one cross-tier figure -->
+  <!-- 3 · evidence-derived observations -->
+  <section class="rule-top mt-10 pt-6" aria-labelledby="insights">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="insights" class="text-2xl">{I.title}</h2>
+      <a class="text-sm" href={localePath(locale, '/watch/')}>{I.watchTitle} →</a>
+    </div>
+    <p class="mt-1 text-xs text-[var(--color-ink-soft)]">{I.lede} {I.disclaimer}</p>
+    <div class="mt-4"><InsightCards insights={insights} locale={locale} limit={6} /></div>
+  </section>
+
+  <!-- 4 · figures: price bands by capacity, then every observation per GB -->
   <section class="rule-top mt-10 pt-6">
     <h2 class="text-2xl">{H.figAll}</h2>
-    <PriceLadder rows={view.rows} locale={locale} figNo={1} snapshotId={data.snapshotId} asOf={formatDateJst(view.generatedAt)} />
+    <PriceBand view={view} tiers={TIERS} locale={locale} figNo={1} />
+    <PriceLadder rows={view.rows} locale={locale} figNo={2} snapshotId={data.snapshotId} asOf={formatDateJst(view.generatedAt)} />
   </section>
 
   <!-- 4 · how to read -->
@@ -99,7 +117,7 @@ const tools: Array<[string, Parameters<typeof t>[1], string]> = [
   <!-- 5 · tools -->
   <section class="rule-top mt-10 pt-6" aria-labelledby="tools">
     <h2 id="tools" class="text-2xl">{H.tools}</h2>
-    <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {tools.map(([p, key, desc]) => (
         <li><a href={p === '/guide/' ? p : localePath(locale, p)} class="block h-full border hairline p-4 no-underline hover:border-[var(--color-ink)]"><span class="font-semibold text-[var(--color-ink)]">{t(locale, key)}</span><span class="mt-1 block text-sm text-[var(--color-ink-soft)]">{desc}</span></a></li>
       ))}

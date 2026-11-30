@@ -1,0 +1,78 @@
+---
+// Price bands: one row per capacity on a shared yen-per-GB axis. The pale band is
+// the confirmed-sales range, the tick its median; dots are current retail and
+// secondhand asking prices. Only exact landed prices are plotted.
+import { scaleLinear } from 'd3-scale';
+import { insightLabels } from '../i18n/insights.ts';
+import { yen, type Locale } from '../i18n/index.ts';
+import { exactJpy, stat, type MarketView } from '../lib/selectors.ts';
+
+interface Props {
+  view: MarketView;
+  tiers: readonly number[];
+  locale: Locale;
+  figNo: number;
+}
+const { view, tiers, locale, figNo } = Astro.props;
+const L = insightLabels(locale);
+const perGb = (minor: number, gb: number) => minor / gb;
+const rowsFor = (gb: number) => {
+  const sold = exactJpy(view.rows.filter((r) => r.sku.kit_gb === gb && r.segment === 'sold_comp')).map((r) => perGb(r.landedMinor as number, gb));
+  const cur = view.current.filter((r) => r.sku.kit_gb === gb && r.obs.currency === 'JPY');
+  const pts = (seg: string) => exactJpy(cur.filter((r) => r.segment === seg)).map((r) => perGb(r.landedMinor as number, gb));
+  return { gb, sold, inStock: pts('retail_in_stock'), oos: pts('retail_out_of_stock'), c2c: pts('c2c_fixed') };
+};
+const data = tiers.map(rowsFor).filter((d) => d.sold.length + d.inStock.length + d.oos.length + d.c2c.length > 0);
+const all = data.flatMap((d) => [...d.sold, ...d.inStock, ...d.oos, ...d.c2c]);
+const W = 900;
+const LW = 90;
+const RH = 56;
+const TOP = 10;
+const H = TOP + data.length * RH + 40;
+const x = scaleLinear().domain([Math.min(...all) * 0.9, Math.max(...all) * 1.05]).range([LW + 10, W - 20]).nice();
+---
+{data.length > 0 && (
+  <figure class="my-6">
+    <figcaption class="mb-2 flex flex-wrap items-baseline gap-x-3">
+      <span class="figure-label">{locale === 'en' ? `Fig. ${figNo}` : `圖 ${figNo}`}</span>
+      <span class="figure-label">{L.bandTitle}</span>
+    </figcaption>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={L.bandTitle} class="block w-full">
+      <desc>{L.bandDesc}</desc>
+      {x.ticks(6).map((v) => (
+        <g>
+          <line x1={x(v)} x2={x(v)} y1={TOP} y2={H - 34} stroke="#C9C3B6" />
+          <text x={x(v)} y={H - 18} text-anchor="middle" font-size="12" fill="#4A5058" font-family="IBM Plex Mono, monospace">{yen(Math.round(v))}</text>
+        </g>
+      ))}
+      <text x={W - 20} y={H - 2} text-anchor="end" font-size="11" fill="#4A5058">JPY / GB</text>
+      {data.map((d, i) => {
+        const cy = TOP + i * RH + RH / 2;
+        const s = stat(d.sold.map((v) => Math.round(v * 100)));
+        return (
+          <g>
+            <text x={LW} y={cy + 5} text-anchor="end" font-size="16" fill="#1B1F24" font-family="IBM Plex Mono, monospace">{d.gb} GB</text>
+            <line x1={LW + 10} x2={W - 20} y1={cy} y2={cy} stroke="#E4DFD4" />
+            {s.n > 0 && (
+              <g>
+                <rect x={x((s.min as number) / 100)} y={cy - 14} width={Math.max(x((s.max as number) / 100) - x((s.min as number) / 100), 3)} height="28" rx="4" fill="#DCE3EE" />
+                <line x1={x((s.median as number) / 100)} x2={x((s.median as number) / 100)} y1={cy - 17} y2={cy + 17} stroke="#2F4B7C" stroke-width="3" />
+                <text x={x((s.median as number) / 100)} y={cy - 20} text-anchor="middle" font-size="11" fill="#2F4B7C" font-family="IBM Plex Mono, monospace">{yen(Math.round((s.median as number) / 100))}</text>
+              </g>
+            )}
+            {d.c2c.map((v) => <rect x={x(v) - 6} y={cy - 6} width="12" height="12" fill="#B8860B" transform={`rotate(45 ${x(v)} ${cy})`} />)}
+            {d.oos.map((v) => <circle cx={x(v)} cy={cy} r="6.5" fill="#F7F5F0" stroke="#5B6770" stroke-width="2" />)}
+            {d.inStock.map((v) => <circle cx={x(v)} cy={cy} r="7.5" fill="#C8553D" stroke="#F7F5F0" stroke-width="1.5" />)}
+          </g>
+        );
+      })}
+    </svg>
+    <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[var(--color-ink-soft)]">
+      <li><svg width="22" height="12" aria-hidden="true"><rect width="22" height="12" rx="3" fill="#DCE3EE" /><line x1="11" x2="11" y1="0" y2="12" stroke="#2F4B7C" stroke-width="2" /></svg> {L.bandSold} / {L.bandMedian}</li>
+      <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#C8553D" /></svg> {L.bandInStock}</li>
+      <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="#F7F5F0" stroke="#5B6770" stroke-width="1.6" /></svg> {L.bandOos}</li>
+      <li><svg width="12" height="12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="#B8860B" transform="rotate(45 6 6)" /></svg> {L.bandC2c}</li>
+    </ul>
+    <p class="mt-1 text-xs text-[var(--color-ink-soft)]">{L.bandDesc}</p>
+  </figure>
+)}

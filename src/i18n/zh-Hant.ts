@@ -4,6 +4,7 @@ export const zhHant = {
   'site.tagline': '日本記憶體市場觀測站',
   'site.description': '以日期標記的日本 DDR5 桌上型記憶體價格觀測：零售、二手與成交價，附方法論與相容性資料。',
   'nav.market': '市場',
+  'nav.watch': '監控',
   'nav.sold': '成交',
   'nav.compare': '升級試算',
   'nav.compat': '相容性',
