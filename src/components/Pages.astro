@@ -135,7 +135,7 @@ const yn = (v: boolean | null) => (v === null ? L.unknown : v ? L.yes : L.no);
                     const q = contracts.catalog.qvl.find((r) => r.board_key === b.board_key && r.relates_to_sku_ids.includes(s.sku_id));
                     return (
                       <td data-label={s.sku_id} class="text-xs">
-                        {!q ? <span class="text-[var(--color-slate)]">{L.compatNotListed}</span> : q.match === 'exact_kit' ? <strong class="text-[var(--color-indigo)]">● {L.compatExact}</strong> : <span class="text-[var(--color-ochre)]">◐ {L.compatInferred}</span>}
+                        {!q ? <span class="text-[var(--color-slate)]">{L.compatNotListed}</span> : q.match === 'exact_kit' ? <strong class="text-[var(--color-indigo)]">● {L.compatExact}</strong> : <span class="text-[var(--color-ochre-ink)]">◐ {L.compatInferred}</span>}
                         {q && <div class="num text-[var(--color-ink-soft)]">DDR5-{q.tested_speed_mts} · {fill(L.compatPopulation, { n: q.dimm_population })}</div>}
                       </td>
                     );

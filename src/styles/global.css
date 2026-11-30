@@ -12,6 +12,7 @@
   --color-indigo: #2f4b7c;
   --color-vermilion: #c8553d;
   --color-ochre: #b8860b;
+  --color-ochre-ink: #765400;
   --color-slate: #5b6770;
   --color-fresh: #2f4b7c;
 
@@ -38,6 +39,8 @@
   }
   a {
     color: var(--color-indigo);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
   }
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {

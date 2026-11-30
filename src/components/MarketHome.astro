@@ -1,29 +1,106 @@
 ---
+// Home page as five chunks, summary first:
+// 1 status line · 2 tier cards · 3 one cross-tier figure · 4 how to read · 5 tools.
+// Full tables live on the tier pages, one click below each card.
 import Base from '../layouts/Base.astro';
-import TierSection from './TierSection.astro';
+import PriceLadder from './PriceLadder.astro';
 import { TIERS, siteData } from '../data/site.ts';
-import { formatJst, t, type Locale } from '../i18n/index.ts';
+import { homeLabels } from '../i18n/home.ts';
+import { fill } from '../i18n/pages.ts';
+import { formatDateJst, formatJst, localePath, man, t, yen, type Locale } from '../i18n/index.ts';
+import { tierSummary } from '../lib/selectors.ts';
+import type { Row } from '../lib/selectors.ts';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
+const H = homeLabels(locale);
 const data = siteData();
 const { view } = data;
-const tiers = TIERS.filter((g) => view.rows.some((r) => r.sku.kit_gb === g));
+const tiers = TIERS.map((gb) => tierSummary(view, gb)).filter((s) => view.rows.some((r) => r.sku.kit_gb === s.gb));
+const stores = new Set(view.rows.map((r) => r.obs.store_key)).size;
+const offers = tiers.reduce((a, s) => a + s.retailOffers, 0);
+const inStock = tiers.reduce((a, s) => a + s.retailInStock, 0);
+const price = (r: Row | null) => (r ? yen(r.landedMinor ?? r.knownMinor) : H.noData);
+const perGb = (r: Row | null) => (r ? fill(H.perGb, { v: yen(Math.round(r.perGbHundredths / 100)) }) : '');
+const tools: Array<[string, Parameters<typeof t>[1], string]> = [
+  ['/compare/', 'nav.compare', H.toolCompare],
+  ['/compat/', 'nav.compat', H.toolCompat],
+  ['/guide/', 'nav.guides', H.toolGuides],
+  ['/data/', 'nav.data', H.toolData],
+];
 ---
 <Base locale={locale} path="/">
-  <section class="grid gap-8 py-8 md:grid-cols-[1.4fr_1fr] md:items-end">
-    <div>
-      <p class="kicker mb-2 num">{t(locale, 'snapshot.generated')} · <time datetime={view.generatedAt}>{formatJst(view.generatedAt, locale)}</time></p>
-      <h1 class="text-3xl leading-tight sm:text-4xl">{t(locale, 'home.title')}</h1>
-      <p class="mt-4 max-w-2xl leading-relaxed text-[var(--color-ink-soft)]">{t(locale, 'home.lede')}</p>
-    </div>
-    <dl class="grid grid-cols-3 gap-3 text-center text-sm">
-      <div class="border-t-2 border-[var(--color-ink)] pt-2"><dt class="kicker">{t(locale, 'snapshot.observations')}</dt><dd class="num text-2xl">{data.observationCount}</dd></div>
-      <div class="border-t-2 border-[var(--color-ink)] pt-2"><dt class="kicker">{t(locale, 'home.tier')}</dt><dd class="num text-2xl">{tiers.length}</dd></div>
-      <div class="border-t-2 border-[var(--color-ink)] pt-2"><dt class="kicker">{t(locale, 'snapshot.retracted')}</dt><dd class="num text-2xl">{view.retractedCount}</dd></div>
-    </dl>
+  <!-- 1 · status -->
+  <section class="py-8">
+    <p class="kicker num">{t(locale, 'snapshot.generated')} · <time datetime={view.generatedAt}>{formatJst(view.generatedAt, locale)}</time></p>
+    <h1 class="mt-2 text-3xl leading-tight sm:text-4xl">{t(locale, 'home.title')}</h1>
+    <p class="mt-4 max-w-3xl text-lg leading-relaxed">{fill(H.statusLine, { n: data.observationCount, stores, inStock, offers })}</p>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--color-ink-soft)]">{t(locale, 'home.lede')}</p>
   </section>
-  {tiers.map((gb, i) => <TierSection locale={locale} gb={gb} figStart={1 + i * 2} linkToTier />)}
+
+  <!-- 2 · tier cards -->
+  <section class="rule-top pt-6" aria-labelledby="glance">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="glance" class="text-2xl">{H.glance}</h2>
+      <p class="text-xs text-[var(--color-ink-soft)]">{H.glanceNote}</p>
+    </div>
+    <ul class="mt-4 grid gap-4 md:grid-cols-3">
+      {tiers.map((s) => {
+        const ratio = s.retailOffers ? s.retailInStock / s.retailOffers : 0;
+        return (
+          <li class="flex flex-col border hairline bg-[var(--color-paper)] p-5">
+            <p class="num text-3xl font-medium">{s.gb} GB</p>
+            <p class="mt-1 text-xs text-[var(--color-ink-soft)]">DDR5 UDIMM · {s.observedAt && formatDateJst(s.observedAt)}</p>
+            <div class="mt-3" aria-hidden="true">
+              <div class="h-1.5 w-full bg-[var(--color-paper-deep)]"><div class="h-1.5 bg-[var(--color-vermilion)]" style={`width:${Math.round(ratio * 100)}%`}></div></div>
+            </div>
+            <p class={`mt-1 text-xs ${s.retailInStock ? '' : 'text-[var(--color-slate)]'}`}>{s.retailInStock ? fill(H.inStockOf, { a: s.retailInStock, b: s.retailOffers }) : H.allOos}</p>
+            <dl class="mt-4 space-y-3 text-sm">
+              {s.lowestInStock ? (
+                <div><dt class="kicker">{H.lowestInStock}</dt><dd class="num text-xl">{price(s.lowestInStock)} <span class="text-xs text-[var(--color-ink-soft)]">{man(locale, s.lowestInStock.landedMinor as number)}</span></dd><dd class="num text-xs text-[var(--color-ink-soft)]">{perGb(s.lowestInStock)} · <span lang="en">{s.lowestInStock.sku.sku_id}</span></dd></div>
+              ) : (
+                <div><dt class="kicker">{H.lowestListed}</dt><dd class="num text-xl text-[var(--color-slate)]">{price(s.lowestListed)}</dd><dd class="num text-xs text-[var(--color-ink-soft)]">{perGb(s.lowestListed)}{s.lowestListed && <> · <span lang="en">{s.lowestListed.sku.sku_id}</span></>}</dd></div>
+              )}
+              <div class="flex justify-between gap-2 border-t hairline pt-2"><dt>{H.soldMedian}</dt><dd class="num">{s.sold.median !== null ? yen(s.sold.median) : H.noData} <span class="text-xs text-[var(--color-ink-soft)]">n={s.sold.n}</span></dd></div>
+              <div class="flex flex-wrap justify-between gap-x-2"><dt>{H.c2cMedian}</dt><dd class="num">{s.c2cAsking.median !== null ? yen(s.c2cAsking.median) : H.noData} <span class="text-xs text-[var(--color-ink-soft)]">n={s.c2cAsking.n}</span></dd>{s.c2cUnknownLanded > 0 && <dd class="basis-full text-xs text-[var(--color-slate)]">{fill(H.unknownExcluded, { n: s.c2cUnknownLanded })}</dd>}</div>
+            </dl>
+            <a class="mt-auto pt-4 text-sm" href={localePath(locale, `/market/${s.gb}gb/`)}>{fill(H.open, { gb: s.gb })} →</a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <!-- 3 · one cross-tier figure -->
+  <section class="rule-top mt-10 pt-6">
+    <h2 class="text-2xl">{H.figAll}</h2>
+    <PriceLadder rows={view.rows} locale={locale} figNo={1} snapshotId={data.snapshotId} asOf={formatDateJst(view.generatedAt)} />
+  </section>
+
+  <!-- 4 · how to read -->
+  <section class="rule-top mt-6 pt-6" aria-labelledby="howto">
+    <h2 id="howto" class="text-2xl">{H.howTo}</h2>
+    <ul class="mt-4 grid gap-4 sm:grid-cols-3">
+      {[[H.how1Title, H.how1Body], [H.how2Title, H.how2Body], [H.how3Title, H.how3Body]].map(([title, body], i) => (
+        <li class="border-l-2 border-[var(--color-indigo)] pl-4">
+          <p class="num text-xs text-[var(--color-ink-soft)]">{String(i + 1).padStart(2, '0')}</p>
+          <p class="font-semibold">{title}</p>
+          <p class="mt-1 text-sm leading-relaxed text-[var(--color-ink-soft)]">{body}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-4 text-sm"><a href={localePath(locale, '/methodology/')}>{H.howMore} →</a></p>
+  </section>
+
+  <!-- 5 · tools -->
+  <section class="rule-top mt-10 pt-6" aria-labelledby="tools">
+    <h2 id="tools" class="text-2xl">{H.tools}</h2>
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {tools.map(([p, key, desc]) => (
+        <li><a href={p === '/guide/' ? p : localePath(locale, p)} class="block h-full border hairline p-4 no-underline hover:border-[var(--color-ink)]"><span class="font-semibold text-[var(--color-ink)]">{t(locale, key)}</span><span class="mt-1 block text-sm text-[var(--color-ink-soft)]">{desc}</span></a></li>
+      ))}
+    </ul>
+  </section>
 </Base>

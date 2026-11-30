@@ -1,0 +1,11 @@
+{
+  "snapshot_id": "2026-11-30T090000Z-9747164e",
+  "generated_at": "2026-11-30T09:00:00Z",
+  "path": "snapshots/2026-11-30T090000Z-9747164e.json",
+  "sha256": "9747164e8190e2dfec07b0129eb41418000380e488db809f45db5cad58b0cc5f",
+  "dataset": "production",
+  "point_in_time": {
+    "path": "point-in-time-0b763a3e8a21.json",
+    "sha256": "0b763a3e8a21bf0b33dface21f9641a0e411bffb862b67f1b4865b85cbd7a894"
+  }
+}

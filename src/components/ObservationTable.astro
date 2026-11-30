@@ -60,7 +60,7 @@ const price = (r: Row) => (r.obs.currency === 'USD' ? usd(r.knownMinor) : yen(r.
                     ? t(locale, 'price.shipping_included')
                     : t(locale, 'price.shipping_extra', { amount: yen(r.obs.shipping_minor ?? 0) })}
               </div>
-              {r.obs.conditional_benefits.length > 0 && <div class="text-xs text-[var(--color-ochre)]">{t(locale, 'price.benefits')}</div>}
+              {r.obs.conditional_benefits.length > 0 && <div class="text-xs text-[var(--color-ochre-ink)]">{t(locale, 'price.benefits')}</div>}
             </td>
             <td class="r num" data-label={t(locale, 'col.per_gb')}>{r.obs.currency === 'JPY' ? `${yen(Math.round(r.perGbHundredths / 100))}` : '—'}<div class="text-xs text-[var(--color-ink-soft)] num">{r.obs.currency === 'JPY' ? formatHundredths(r.perGbHundredths) : ''}</div></td>
             <td class="text-xs" data-label={t(locale, 'col.grade')}>{t(locale, `grade.${r.obs.evidence_grade}`)}{r.obs.caveats.map((c) => <div class="text-[var(--color-ink-soft)]">{t(locale, `caveat.${c}`)}</div>)}</td>

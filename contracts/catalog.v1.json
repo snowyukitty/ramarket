@@ -117,6 +117,98 @@
       "pcb_sides": null,
       "spec_status": "pending",
       "refs": []
+    },
+    {
+      "sku_id": "CP2K48G56C46U5",
+      "brand": "Crucial",
+      "line": "Crucial Pro",
+      "form_factor": "UDIMM",
+      "ddr": 5,
+      "module_count": 2,
+      "module_gb": 48,
+      "kit_gb": 96,
+      "rated": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": null,
+        "voltage_mv": null,
+        "profile": "jedec"
+      },
+      "jedec": null,
+      "heatspreader": true,
+      "rgb": false,
+      "pcb_sides": null,
+      "spec_status": "pending",
+      "refs": []
+    },
+    {
+      "sku_id": "CP2K32G56C46U5",
+      "brand": "Crucial",
+      "line": "Crucial Pro",
+      "form_factor": "UDIMM",
+      "ddr": 5,
+      "module_count": 2,
+      "module_gb": 32,
+      "kit_gb": 64,
+      "rated": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": null,
+        "voltage_mv": null,
+        "profile": "jedec"
+      },
+      "jedec": null,
+      "heatspreader": true,
+      "rgb": false,
+      "pcb_sides": null,
+      "spec_status": "pending",
+      "refs": []
+    },
+    {
+      "sku_id": "CT2K32G56C46U5",
+      "brand": "Crucial",
+      "line": "Crucial DDR5",
+      "form_factor": "UDIMM",
+      "ddr": 5,
+      "module_count": 2,
+      "module_gb": 32,
+      "kit_gb": 64,
+      "rated": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": null,
+        "voltage_mv": null,
+        "profile": "jedec"
+      },
+      "jedec": null,
+      "heatspreader": false,
+      "rgb": false,
+      "pcb_sides": null,
+      "spec_status": "pending",
+      "refs": []
+    },
+    {
+      "sku_id": "CMK64GX5M2D5600Z40",
+      "brand": "Corsair",
+      "line": "VENGEANCE",
+      "form_factor": "UDIMM",
+      "ddr": 5,
+      "module_count": 2,
+      "module_gb": 32,
+      "kit_gb": 64,
+      "rated": {
+        "speed_mts": 5600,
+        "cas": 40,
+        "timings": null,
+        "voltage_mv": null,
+        "profile": "expo"
+      },
+      "jedec": null,
+      "heatspreader": true,
+      "rgb": false,
+      "pcb_sides": null,
+      "spec_status": "pending",
+      "refs": []
     }
   ],
   "boards": [

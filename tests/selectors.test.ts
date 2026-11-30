@@ -65,3 +65,21 @@ describe('badge and KPI agree for every eligibility case', () => {
     }
   });
 });
+
+describe('tier summary chunk', () => {
+  it('counts in-stock retail offers and keeps a listed-price reference when all are out of stock', async () => {
+    const { tierSummary } = await import('../src/lib/selectors.ts');
+    const s = golden();
+    const v = buildView(s, null, contracts);
+    const t = tierSummary(v, 128);
+    expect(t.retailOffers).toBe(1);
+    expect(t.retailInStock).toBe(1);
+    expect(t.lowestInStock?.landedMinor).toBe(517800);
+    s.observations[0].availability = 'out_of_stock';
+    const oos = tierSummary(buildView(s, null, contracts), 128);
+    expect(oos.retailInStock).toBe(0);
+    expect(oos.lowestInStock).toBeNull();
+    expect(oos.lowestListed?.landedMinor).toBe(517800);
+    expect(oos.sold.n).toBe(1);
+  });
+});

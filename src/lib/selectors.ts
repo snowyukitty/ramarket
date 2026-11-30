@@ -192,3 +192,42 @@ export function outboundUrl(row: Row): string | null {
   if (!new RegExp(o.item_id_pattern).test(row.obs.outbound.item_id)) return null;
   return o.template.replace('{item_id}', row.obs.outbound.item_id);
 }
+
+export interface TierSummary {
+  gb: number;
+  /** Retail offers in their latest observed state (JP, form factor verified, asking price). */
+  retailOffers: number;
+  retailInStock: number;
+  lowestInStock: Row | null;
+  /** Cheapest retail asking price regardless of stock — a reference when everything is sold out. */
+  lowestListed: Row | null;
+  sold: Stat;
+  c2cAsking: Stat;
+  /** C2C asking rows left out of the median because shipping/tax is unknown. */
+  c2cUnknownLanded: number;
+  observedAt: string | null;
+}
+
+/** One summary chunk per capacity tier: the numbers a reader needs before any chart. */
+export function tierSummary(view: MarketView, gb: number): TierSummary {
+  const current = byTierRows(view.current, gb);
+  const retail = current.filter((r) => r.segment === 'retail_in_stock' || r.segment === 'retail_out_of_stock');
+  const priced = exactJpy(retail).length ? exactJpy(retail) : retail.filter((r) => r.obs.currency === 'JPY');
+  const lowestListed = priced.length
+    ? priced.reduce((a, b) => ((a.landedMinor ?? a.knownMinor) <= (b.landedMinor ?? b.knownMinor) ? a : b))
+    : null;
+  const k = kpis(view, gb);
+  const tierRows = byTierRows(view.rows, gb);
+  const latest = tierRows.reduce<string | null>((m, r) => (m === null || r.obs.observed_at > m ? r.obs.observed_at : m), null);
+  return {
+    gb,
+    retailOffers: retail.length,
+    retailInStock: retail.filter((r) => r.segment === 'retail_in_stock').length,
+    lowestInStock: k.lowestRetailInStock,
+    lowestListed,
+    sold: k.sold,
+    c2cAsking: k.c2cAsking,
+    c2cUnknownLanded: current.filter((r) => r.segment === 'c2c_fixed' && r.landedMinor === null).length,
+    observedAt: latest,
+  };
+}
