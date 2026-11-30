@@ -32,6 +32,9 @@ RAMARKET_DATA_DIR=.tmp/preview-data npm run build    # preview build from fixtur
   badge, and only through `src/lib/eligibility.ts`.
 - Contract changes (`contracts/*`) are breaking for downstream exporters that pin their sha256:
   change them deliberately, with tests, and note the change in the commit message.
-- Icons, favicons and OG images come from the shared icon toolchain, never hand-drawn.
+- Icons, favicons and OG images come from the shared icon toolchain (IconFlow; the OG card is
+  codebrush source in `brand/og-card.mjs`), never hand-edited. Regenerate per `docs/brand.md`.
+- Guide copy lives in `src/i18n/guides/`; ja/en must keep the zh-Hant structure and spec tokens
+  (`tests/guides.test.ts`).
 - Stage explicit paths; never commit `.tmp/`, `dist/`, `node_modules/` or `mcps/`.
 - Code, comments, commits and docs in English. Site copy: zh-Hant primary, ja/en mirrors.

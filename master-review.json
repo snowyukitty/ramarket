@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "source": "master.svg",
+  "source_sha256": "3cc62bce101825b443fc383976d828d48b257d5b2e84303a9885775028f29160",
+  "contract_sha256": "d23341e7a1831bf9a7eda9d1c0c74d9ac123fa8204d0e17963306f880c75114f",
+  "project": "ramarket",
+  "user_job": "observe what a 2-stick DDR5 kit actually costs before upgrading",
+  "essence": "observe",
+  "personality": "editorial, precise, calm, ink-on-paper",
+  "signature_device": "the DIMM's off-centre key notch cut through the gold contact edge",
+  "cliches": [
+    "bar chart",
+    "line chart",
+    "generic microchip square",
+    "yen sign",
+    "price tag",
+    "magnifier",
+    "R monogram"
+  ],
+  "targets": [
+    "web"
+  ],
+  "build": {
+    "theme_color": "#F7F5F0",
+    "background_color": "#F7F5F0",
+    "electron_radius": 0.0,
+    "tray_template_mode": "auto",
+    "color_scheme": "light",
+    "tray_source_sha256": null,
+    "maskable_scale": 0.7
+  },
+  "warnings": [],
+  "plan": {
+    "schema": 1,
+    "digest": "6a38bb37889955ed13b00efaf557121dfc7aec3f9660f5e5215541bf48b4e14e",
+    "artifact_digest": "4ac7b52b3eed8828ed5a68cde06e52ecc8d95901ea9d58feefaa5879efdd89fb",
+    "provenance_digest": "53bd8984809ceed5145a166e8161540246eb7cc61b67b8e06bf30bab4c77d836",
+    "files": {
+      "favicon.svg": {
+        "content": "c19e5a872802cc4e79bf4b1a52587105aa59dd42b113d1750e8d8bb549892e21",
+        "sha256": "46728d575d0bee2ce59070d73b7b52c037f07ee69f2ddba99bd36800b5321f66"
+      },
+      "favicon.ico": {
+        "content": "8eef078ea29bc735fd3d66ab2b7259e7ab474e89a2a7a79e263dd193ae32aadb",
+        "sha256": "592c880423a560ea26b83164304809188288c1ddb3729778284127f4d14ea0f8"
+      },
+      "apple-touch-icon.png": {
+        "content": "2287a7d4d055c37ae8470e60d761f6958d35a25effd78c92cbf7adb6893fd907",
+        "sha256": "6540b00344d5c3b33062bd2a1ac344f4aa07d6af9b9c108dee001da6b311d7cb"
+      },
+      "icon-192.png": {
+        "content": "d8fc30bcd164fef71f460b0bd0a312a0c4d0038ad776726c524324f7036192d3",
+        "sha256": "c711d492e28d20325a90a7a99c33ea98b6372c465d6f597edb58056ca9339f4f"
+      },
+      "icon-512.png": {
+        "content": "fff89b82d03df3cdf55d580e11c30d944ca8dddd9a436cf2c57064cbc3701ffd",
+        "sha256": "e055752468d6bffdc792680a14e86c23638e248f06c613c437c99a27f0177171"
+      },
+      "icon-512-maskable.png": {
+        "content": "d523276d36255ec8bc016ba338b47651a102215cd578ac4e0cc177aa4f5d2427",
+        "sha256": "6e5f6301b82fb87351d8495dbb474b7272d6f62571f5bc1bdc48a7edbfe61a89"
+      },
+      "site.webmanifest": {
+        "content": "c92472c98c650841b381a493857f5407cf4d67446f9482b6ab34465ed24a9b42",
+        "sha256": "1bd7b83f08483f9c09fc51fc19c4f3ebd29959f52b34f90a06673c8741de8c5c"
+      },
+      "favicon-head.html": {
+        "content": "422eb40d9017ae7b960b3121c3647ac467a6fbb4962d204abebb992e82c9400a",
+        "sha256": "35fac4f1f790cf2f818659e4c79f47c335b8dc3ebaaf2f994ad01d68c2887449"
+      }
+    },
+    "toolchain": {
+      "iconflow": "0.10.1",
+      "chromium": "156.0.8078.4",
+      "pillow": "13.0.0",
+      "platform": "Windows"
+    }
+  },
+  "scores": {
+    "legibility": 4,
+    "distinctiveness": 4,
+    "balance": 4,
+    "color": 5,
+    "scalability": 5,
+    "craft": 4
+  },
+  "notes": "Promoted from bake-off round 4 (g); f2 control without chips/latches was blander at 64px+.",
+  "status": "ready",
+  "rationale": {
+    "legibility": "contact-sheet pixel zoom: at 16px the ink plate, gold contact band and the 2px key-notch gap all survive; end latch notches shrink to 1px pips, which is why this is 4 not 5",
+    "distinctiveness": "silhouette strip names a memory module by its defining profile (off-centre key notch opening the bottom edge, latch notches on the short ends), not a generic chip square or bar chart; neighbours sheet nearest is a rolling pin at 0.236, outside radius",
+    "balance": "contact-sheet and targets: optically centred, mark sits on the 64-unit grid, maskable @0.7 keeps everything inside the 40% safe circle in circle/squircle/rounded crops",
+    "color": "one dominant ink with one ochre accent from the site palette; paper keyline keeps it readable on the #0b0d12 and grey rows and the 16/32 dark-tab targets",
+    "scalability": "ladder sheet: chips appear only from 64px up and footprint/centre/hue move 0, so detail grows inward without changing identity",
+    "craft": "128/256 silhouette strips have clean straight edges and true semicircle notches, no spikes; 16px dark-tab keyline renders as a soft grey ring, acceptable but not crisp"
+  },
+  "reviewer": {
+    "kind": "agent",
+    "name": "Claude Code (Opus 5.5)",
+    "declared_at": "2026-11-30T14:35:08+00:00"
+  },
+  "toolchain": {
+    "iconflow": "0.10.1",
+    "chromium": "156.0.8078.4",
+    "pillow": "13.0.0"
+  },
+  "artifacts": {
+    "contact_sheet_sha256": "b739027d58bff0ffd587973fdb86b684cfa064569a7263478aa8f68448ff8d44",
+    "ladder_sha256": "5bdd643fb0cb98e8eba0dd8a0ddd3acd52d2a61b22921d04a5fbf8b722ca6463",
+    "neighbours_sha256": "c846b47945eb6d1adcb3b746e7f7b2e06549ad200cb2a8d2ccf7b3a8965ef2b8",
+    "targets_sha256": "db53b9dd90aae9d83e6229c895bb2d7293cd383c3b78c252d2249e4391f99239"
+  },
+  "review_surface": {
+    "kind": "headless-evidence",
+    "interactive_lab": false,
+    "findings_sha256": "08fd4fccb89c1015a4674048e12a3c48a0c8bf7b6164def9f1a8945457a9097e",
+    "audited_plan": true,
+    "note": "Scored from IconFlow's deterministic evidence sheets; the interactive Review Lab was not opened."
+  }
+}

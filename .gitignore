@@ -11,3 +11,6 @@ coverage/
 staging/
 # Generated MCP tool descriptor cache (never commit or package)
 mcps/
+work/
+icon-out/
+brand-kit/

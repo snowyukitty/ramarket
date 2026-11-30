@@ -1,0 +1,63 @@
+# IconFlow project brief and deterministic build contract.
+# Relative paths are resolved from this file.
+schema_version = 1
+
+[project]
+name = "ramarket"
+master = "master.svg"
+output = "icon-out"
+casebook = "casebook"
+
+[brief]
+app_intent = "Public observatory of Japanese DDR5 desktop memory prices: dated retail, sold and second-hand observations, never purchase advice"
+user_job = "observe what a 2-stick DDR5 kit actually costs before upgrading"
+essence = "observe"
+personality = ["editorial", "precise", "calm", "ink-on-paper"]
+
+[design]
+palette = ["#1b1f24", "#b8860b", "#2f4b7c", "#f7f5f0"]
+cliches = ["bar chart", "line chart", "generic microchip square", "yen sign", "price tag", "magnifier", "R monogram"]
+signature_device = "the DIMM's off-centre key notch cut through the gold contact edge"
+device_family = "negative-space cut"
+device_detail = "a 128-unit key notch, deliberately off-centre as on a real DDR5 module, opening the bottom edge"
+concept_lens = "object"
+
+[build]
+targets = ["web"]
+theme_color = "#f7f5f0"
+background_color = "#f7f5f0"
+electron_radius = 0
+tray_ts = false
+tray_svg = ""
+tray_template_mode = "auto"
+color_scheme = "light"
+optimize_png = true
+maskable_scale = 0.7
+# maskable_scale = 0.8   # artwork share of the maskable/adaptive canvas
+# maskable_svg = ""     # a linked source drawn for the adaptive crop
+# monochrome_svg = ""   # mark-only source for Android's themed icon
+
+[neighbours]
+# Shape collision at 16px against named sets (docs/NEIGHBOURHOOD.md). Paths and
+# globs resolve from this file; "@collision" and "@house" name the bundled sets.
+# avoid gates `check`; family is never compared; portfolio counts toward a rut.
+avoid = ["@collision"]
+family = []
+portfolio = []
+
+[review]
+status = "pending"
+source_sha256 = ""
+contract_sha256 = ""
+# Review Lab receipt is preferred. For this manual fallback, set status to
+# "approved" and copy both hashes from the exported receipt; `ship` requires every
+# score >= 4 and rejects any changed source, target, or visual transform.
+scores = {}
+notes = ""
+
+[brand]
+wordmark = "brand/wordmark.svg"
+tagline = "brand/tagline.svg"
+dark = "#1b1f24"
+light = "#f7f5f0"
+output = "brand-kit"

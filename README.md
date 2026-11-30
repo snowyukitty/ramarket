@@ -5,7 +5,8 @@ memory prices observed at Japanese retailers and secondhand markets, published a
 <https://ramarket.pages.dev>.
 
 - Primary locale: Traditional Chinese (`zh-Hant`) at `/`; Japanese at `/ja/` and
-  English at `/en/` mirror the data pages.
+  English at `/en/` mirror the data pages. The technical guides are full articles in
+  zh-Hant, with ja/en summaries that draw the same figures (`src/i18n/guides/`).
 - Every price is a dated, past-tense observation. Nothing on the site is live stock,
   a price guarantee, purchase advice, or an affiliate offer.
 - No merchant photos, no scraping, no affiliate links, no tracking scripts.
@@ -26,7 +27,10 @@ the capacity pages; part dossiers below those. See
 | `src/` | Astro site, build-time SVG figures, Svelte islands |
 | `scripts/` | Snapshot ingest (Gate 2) and publish-safety checks |
 | `tests/` | Contract, ingest, calculator, freshness and leak tests |
-| `docs/` | Information design and chunking rules |
+| `docs/` | Information design and chunking rules; [brand and icons](docs/brand.md) |
+| `master.svg`, `iconflow.toml`, `master-review.json`, `casebook/` | Approved site mark, its IconFlow brief and review receipt |
+| `brand/` | Outlined wordmark and taglines, and the codebrush source of the Open Graph card |
+| `public/` | Shipped favicons, web manifest and `og.png` (generated; see docs/brand.md) |
 
 Snapshots are produced by an upstream, operator-attested research workflow and enter
 this repository only through `npm run ingest`, which validates the schema, the
