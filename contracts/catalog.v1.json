@@ -27,9 +27,9 @@
       "heatspreader": true,
       "rgb": false,
       "pcb_sides": "double",
-      "spec_status": "pending",
+      "spec_status": "verified",
       "refs": [
-        "ref_kingston_fury_beast_ddr5",
+        "ref_kingston_kf556c40bbk2_128_datasheet",
         "ref_asus_tuf_b850_plus_wifi_qvl_r9000"
       ]
     },
@@ -156,8 +156,7 @@
       "checked_on": "2026-11-29",
       "match": "module_family_inferred",
       "relates_to_sku_ids": [
-        "CT2K64G56C46U5",
-        "CP2K64G56C46U5"
+        "CT2K64G56C46U5"
       ]
     }
   ]

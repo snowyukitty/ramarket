@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 
 interface Props {
-  slug: 'udimm-vs-sodimm' | 'jedec-vs-expo';
+  slug: 'udimm-vs-sodimm' | 'jedec-vs-expo' | 'am5-2dimm-vs-4dimm';
 }
 const { slug } = Astro.props;
 const fwl = (cl: number, mts: number) => (cl * 2000) / mts; // ns
@@ -17,7 +17,12 @@ const maxNs = Math.max(...latencyRows.map((r) => fwl(r.cl, r.mts)));
 const titles = {
   'udimm-vs-sodimm': '桌機 UDIMM 與筆電 SODIMM：怎麼一眼分辨',
   'jedec-vs-expo': 'JEDEC 與 EXPO／XMP：同樣 5600，延遲為什麼不同',
+  'am5-2dimm-vs-4dimm': 'AM5 插兩條還是插四條：官方速度上限差很多',
 };
+const amdRows = [
+  { label: '2 條（每通道 1 條）· 單／雙面', mts: 5600 },
+  { label: '4 條（每通道 2 條）· 單／雙面', mts: 3600 },
+];
 ---
 <Base locale="zh-Hant" path={`/guide/${slug}/`} title={titles[slug]} alternates={['zh-Hant']}>
   <article class="mx-auto max-w-3xl py-8 leading-relaxed">
@@ -84,6 +89,40 @@ const titles = {
           <li>願意開 EXPO、能接受偶爾要降速：可考慮低 CL 套組，但先查主機板的相容清單。</li>
           <li>大容量（例如 2×64 GB）時，主機板與 CPU 的實際上限往往比記憶體標示更重要。</li>
         </ul>
+      </>
+    )}
+    {slug === 'am5-2dimm-vs-4dimm' && (
+      <>
+        <p class="mt-4">想從 64 GB 升到 128 GB，最直覺的作法是再加兩條，插滿四個插槽。但 AMD 對 Ryzen 9000 系列公布的記憶體速度上限，會因為插的條數而大幅改變：</p>
+        <figure class="my-6">
+          <svg viewBox="0 0 640 150" role="img" aria-label="AMD 官方：2 條 DDR5-5600，4 條 DDR5-3600" class="block w-full">
+            <defs>
+              <pattern id="g3-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#B8860B" stroke-width="2" />
+              </pattern>
+            </defs>
+            {amdRows.map((r, i) => {
+              const w = (r.mts / 6400) * 380;
+              return (
+                <g transform={`translate(0,${18 + i * 50})`}>
+                  <text x="0" y="17" font-size="13" fill="#1B1F24">{r.label}</text>
+                  <rect x="230" y="2" width={w} height="22" fill="#2F4B7C" />
+                  {i === 1 && <rect x={230 + w} y="2" width={(1200 / 6400) * 380} height="22" fill="url(#g3-hatch)" stroke="#B8860B" stroke-dasharray="3 2" />}
+                  <text x={236 + w + (i === 1 ? (1200 / 6400) * 380 : 0)} y="18" font-size="12" fill="#1B1F24" font-family="IBM Plex Mono, monospace">DDR5-{r.mts}</text>
+                </g>
+              );
+            })}
+            <text x="230" y="140" font-size="11" fill="#B8860B">斜線區＝手動調校的非保證區（因 CPU、主機板與 BIOS 而異）</text>
+          </svg>
+          <figcaption class="text-xs text-[var(--color-ink-soft)]">深藍為 AMD 產品頁公布的上限（以 Ryzen 9 9950X 為例：2x1R／2x2R DDR5-5600，4x1R／4x2R DDR5-3600）。</figcaption>
+        </figure>
+        <h2 class="mt-8 text-xl">對升級的意義</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-6">
+          <li>同樣 128 GB，<span class="num">2×64 GB</span> 能維持官方 5600 上限；<span class="num">4×32 GB</span> 的官方上限只有 3600。</li>
+          <li>四條能跑得比官方上限更快的案例存在，但屬於手動調校、不保證的範圍。</li>
+          <li>升級試算可以比較 <span class="num">2×64</span>（換掉舊模組並賣出）與 <span class="num">4×32</span>（保留舊模組）的實際現金成本。</li>
+        </ul>
+        <p class="mt-4 text-sm"><a href="https://www.amd.com/ja/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x.html" rel="noopener noreferrer nofollow" target="_blank">來源：AMD Ryzen 9 9950X 產品規格</a>（2026-11-30 查閱）</p>
       </>
     )}
     <p class="mt-10 text-sm text-[var(--color-ink-soft)]">本頁為一般技術說明，不構成購買建議；實際相容性以各廠商官方資料為準。</p>

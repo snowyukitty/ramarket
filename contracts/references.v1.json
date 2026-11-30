@@ -3,6 +3,14 @@
   "version": "references.v1",
   "references": [
     {
+      "ref_id": "ref_amd_ryzen_9_9950x",
+      "kind": "platform_spec",
+      "publisher": "AMD",
+      "url": "https://www.amd.com/ja/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x.html",
+      "checked_on": "2026-11-30",
+      "status": "verified"
+    },
+    {
       "ref_id": "ref_asus_tuf_b850_plus_wifi_qvl_r9000",
       "kind": "qvl",
       "publisher": "ASUS",
@@ -11,10 +19,10 @@
       "status": "verified"
     },
     {
-      "ref_id": "ref_kingston_fury_beast_ddr5",
-      "kind": "manufacturer_spec",
-      "publisher": "Kingston",
-      "url": "https://www.kingston.com/jp/memory/gaming/kingston-fury-beast-ddr5-memory",
+      "ref_id": "ref_boj_usdjpy_spot_1700",
+      "kind": "fx",
+      "publisher": "Bank of Japan",
+      "url": "https://www.boj.or.jp/statistics/market/forex/fxdaily/index.htm",
       "checked_on": null,
       "status": "pending_verification"
     },
@@ -31,6 +39,22 @@
       "kind": "manufacturer_spec",
       "publisher": "Crucial",
       "url": "https://www.crucial.jp/memory/ddr5/cp2k64g56c46u5",
+      "checked_on": null,
+      "status": "pending_verification"
+    },
+    {
+      "ref_id": "ref_kingston_kf556c40bbk2_128_datasheet",
+      "kind": "manufacturer_spec",
+      "publisher": "Kingston",
+      "url": "https://www.kingston.com/datasheets/KF556C40BBK2-128.pdf",
+      "checked_on": "2026-11-30",
+      "status": "verified"
+    },
+    {
+      "ref_id": "ref_kingston_kf556c40bbk2_64_datasheet",
+      "kind": "manufacturer_spec",
+      "publisher": "Kingston",
+      "url": "https://www.kingston.com/dataSheets/KF556C40BBK2-64.pdf",
       "checked_on": null,
       "status": "pending_verification"
     }
