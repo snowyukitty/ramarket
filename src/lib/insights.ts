@@ -55,13 +55,14 @@ export function deriveInsights(view: MarketView, contracts: Contracts, tiers: re
     const s = tierSummary(view, gb);
     // Same row the capacity card and KPIs use (shared selector).
     const best = s.lowestInStock;
+    const unknownInStock = view.current.filter((r) => r.sku.kit_gb === gb && r.segment === 'retail_in_stock' && r.landedMinor === null && r.obs.currency === 'JPY');
     if (best) {
       out.push({
         id: `best-${gb}`,
         kind: 'best_value_in_stock',
         tone: 'positive',
         gb,
-        values: { price: best.landedMinor as number, perGb: Math.round(best.perGbHundredths / 100), sku: best.sku.sku_id, store: best.store.store_key, n: s.retailInStock },
+        values: { price: best.landedMinor as number, perGb: Math.round(best.perGbHundredths / 100), sku: best.sku.sku_id, store: best.store.store_key, n: s.retailInStock, excluded: unknownInStock.length },
         rows: [best],
         refs: [],
       });
@@ -70,7 +71,10 @@ export function deriveInsights(view: MarketView, contracts: Contracts, tiers: re
     // Retail in stock vs confirmed sales of the same capacity: needs >= 3 sales.
     if (best && s.sold.n >= 3 && s.sold.median !== null && s.sold.max !== null) {
       const retail = best.landedMinor as number;
-      if (retail > s.sold.max) {
+      // An in-stock offer with unknown costs whose known subtotal is not above the
+      // highest sale could undercut it, so the comparison would not be supported.
+      const undercut = unknownInStock.some((r) => r.knownMinor <= (s.sold.max as number));
+      if (retail > s.sold.max && !undercut) {
         out.push({
           id: `above-sold-${gb}`,
           kind: 'retail_above_sold',
@@ -162,7 +166,11 @@ export interface Coverage {
   cells: Record<string, Record<string, CoverageCell>>;
 }
 
-const latestFirst = (a: Row, b: Row) => (a.obs.observed_at === b.obs.observed_at ? (a.obs.observation_id < b.obs.observation_id ? 1 : -1) : a.obs.observed_at < b.obs.observed_at ? 1 : -1);
+const latestFirst = (a: Row, b: Row) => {
+  const ta = Date.parse(a.obs.observed_at);
+  const tb = Date.parse(b.obs.observed_at);
+  return ta === tb ? (a.obs.observation_id < b.obs.observation_id ? 1 : -1) : tb - ta;
+};
 
 /** SKU x store matrix: each cell is one latest listing observation plus a sales count. */
 export function coverage(view: MarketView): Coverage {

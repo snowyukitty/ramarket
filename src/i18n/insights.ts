@@ -40,6 +40,7 @@ interface Pack {
   restockExactOnly: string;
   cheapestExcluded: string;
   medianShort: string;
+  bestExcluded: string;
   restockPendingHead: string;
   restockPendingBody: string;
 }
@@ -51,10 +52,10 @@ const zh: Pack = {
   evidence: '依據',
   tone: { positive: '划算', caution: '留意', watch: '追蹤', info: '須知' },
   head: {
-    best_value_in_stock: '{gb} GB：觀測時有貨的最低價',
+    best_value_in_stock: '{gb} GB：觀測時有貨且到手價已知的最低零售價',
     cheapest_per_gb_overall: '觀測時有貨且到手價已知的零售中，每 GB 最低為 {gb} GB',
-    retail_above_sold: '{gb} GB：零售有貨價高於本容量收錄的所有成交',
-    restock_watch: '{gb} GB：{count} 個缺貨品的到手價低於{basis}',
+    retail_above_sold: '{gb} GB：觀測時有貨且到手價已知的最低零售價，高於本容量已知成交的最高價',
+    restock_watch: '{gb} GB：{count} 個觀測時缺貨品的到手價低於{basis}',
     two_dimm_ceiling: '{cpu} 官方上限：2 條比 4 條快',
     unknown_costs: '{gb} GB：{count} 筆到手價未知',
   },
@@ -83,7 +84,7 @@ const zh: Pack = {
   watchFeed: '訂閱更新',
   watchFeedDesc: '每份新快照都會出現在 Atom feed，可用任何 RSS 閱讀器訂閱。',
   watchCadence: '更新方式',
-  watchCadenceBody: '價格由人逐筆開頁核對後發布；沒有自動爬取，也沒有固定的更新頻率。每格與每筆都標示觀測日期；未重新核對的項目會保留原本的日期。',
+  watchCadenceBody: '價格由人工整理後發布，沒有自動爬取，也沒有固定的更新頻率。每筆的核驗方式（實頁核驗、搜尋核驗等）以證據等級標示；每格與每筆都標示觀測日期，未重新核對的項目保留原本的日期。',
   cell: { in_stock: '觀測時有貨', out_of_stock: '觀測時缺貨', unknown: '庫存不明', sold: '僅成交', none: '' },
   openStore: '開啟賣場',
   noLink: '個人賣場不提供連結',
@@ -96,6 +97,7 @@ const zh: Pack = {
   soldCount: '成交 {n}',
   restockExactOnly: '觀測時缺貨、到手價已知且低於{basis} {reference} 的有 {count} 筆（最低 {lowest}）。',
   restockPendingHead: '{gb} GB：{pending} 個缺貨品的已知小計低於{basis}',
+  bestExcluded: '另有 {excluded} 筆觀測時有貨但到手價未知，未納入此比較。',
   medianShort: '中位',
   cheapestExcluded: '另有 {excluded} 筆有貨但到手價未知，未納入比較。',
   restockPendingBody: '這些缺貨品的已知小計低於{basis} {reference}，但總額待確認，尚無法判斷是否真的較低。',
@@ -108,10 +110,10 @@ const ja: Pack = {
   evidence: '根拠',
   tone: { positive: 'お得', caution: '注意', watch: '追跡', info: '参考' },
   head: {
-    best_value_in_stock: '{gb} GB：観測時在庫ありの最安値',
+    best_value_in_stock: '{gb} GB：観測時在庫あり・支払総額判明の小売最安値',
     cheapest_per_gb_overall: '観測時在庫あり・支払総額判明の小売で GB 単価最安は {gb} GB',
-    retail_above_sold: '{gb} GB：小売の在庫あり価格が、この容量の全成約価格を上回る',
-    restock_watch: '{gb} GB：在庫なし {count} 件の支払総額が{basis}を下回る',
+    retail_above_sold: '{gb} GB：観測時在庫あり・支払総額判明の小売最安値が、この容量の成約最高値を上回る',
+    restock_watch: '{gb} GB：観測時在庫なし {count} 件の支払総額が{basis}を下回る',
     two_dimm_ceiling: '{cpu} の公称上限：2 枚の方が 4 枚より速い',
     unknown_costs: '{gb} GB：{count} 件は支払総額が不明',
   },
@@ -140,7 +142,7 @@ const ja: Pack = {
   watchFeed: '更新を購読',
   watchFeedDesc: '新しいスナップショットは Atom フィードに掲載されます。',
   watchCadence: '更新方法',
-  watchCadenceBody: '価格は人が一件ずつ確認してから公開します。自動収集はせず、更新頻度も固定ではありません。各セル・各行に観測日を表示し、再確認していない項目は元の日付のままです。',
+  watchCadenceBody: '価格は人手で整理してから公開します。自動収集はせず、更新頻度も固定ではありません。各行の確認方法（販売ページ確認・検索結果確認など）は証拠グレードで示し、各セル・各行に観測日を表示します。再確認していない項目は元の日付のままです。',
   cell: { in_stock: '観測時在庫あり', out_of_stock: '観測時在庫なし', unknown: '在庫不明', sold: '成約のみ', none: '' },
   openStore: '販売ページ',
   noLink: '個人出品のためリンクなし',
@@ -153,6 +155,7 @@ const ja: Pack = {
   soldCount: '成約 {n}',
   restockExactOnly: '観測時在庫なしで支払総額が判明し{basis} {reference} を下回るのは {count} 件（最安 {lowest}）。',
   restockPendingHead: '{gb} GB：在庫なし {pending} 件の判明分小計が{basis}を下回る',
+  bestExcluded: '在庫ありで支払総額不明の {excluded} 件はこの比較に含めていません。',
   medianShort: '中央',
   cheapestExcluded: '在庫ありで支払総額不明の {excluded} 件は比較に含めていません。',
   restockPendingBody: '判明分の小計は{basis} {reference} を下回りますが、総額は未確認のため実際に安いかは判断できません。',
@@ -165,10 +168,10 @@ const en: Pack = {
   evidence: 'Evidence',
   tone: { positive: 'Value', caution: 'Caution', watch: 'Watch', info: 'Note' },
   head: {
-    best_value_in_stock: '{gb} GB: lowest price in stock when observed',
+    best_value_in_stock: '{gb} GB: lowest retail price in stock when observed with a known landed price',
     cheapest_per_gb_overall: 'Among in-stock retail with a known landed price, {gb} GB is cheapest per GB',
-    retail_above_sold: '{gb} GB: in-stock retail is above every recorded sale of this capacity',
-    restock_watch: '{gb} GB: {count} out-of-stock offers with a landed price below the {basis}',
+    retail_above_sold: '{gb} GB: the lowest retail price in stock when observed (known landed) was above the highest known sale',
+    restock_watch: '{gb} GB: {count} offers out of stock when observed, landed price below the {basis}',
     two_dimm_ceiling: '{cpu} official ceiling: two DIMMs run faster than four',
     unknown_costs: '{gb} GB: {count} offers with unknown landed price',
   },
@@ -197,7 +200,7 @@ const en: Pack = {
   watchFeed: 'Subscribe',
   watchFeedDesc: 'Every new snapshot appears in the Atom feed.',
   watchCadence: 'How updates happen',
-  watchCadenceBody: 'Prices are checked by hand before publication. There is no automated collection and no fixed schedule; every cell and row shows its observation date, and items not re-checked keep their old date.',
+  watchCadenceBody: 'Prices are compiled by hand before publication, with no automated collection and no fixed schedule. How each row was checked (page or search verified, and so on) is shown by its evidence grade; every cell and row shows its observation date, and items not re-checked keep their old date.',
   cell: { in_stock: 'In stock when seen', out_of_stock: 'Out when seen', unknown: 'Stock unknown', sold: 'Sales only', none: '' },
   openStore: 'Open store',
   noLink: 'No link for personal listings',
@@ -210,6 +213,7 @@ const en: Pack = {
   soldCount: '{n} sold',
   restockExactOnly: '{count} offers were out of stock with a known landed price below the {basis} of {reference} (lowest {lowest}).',
   restockPendingHead: '{gb} GB: {pending} out-of-stock offers with a known subtotal below the {basis}',
+  bestExcluded: '{excluded} more in-stock offers with unknown landed price are not in this comparison.',
   medianShort: 'med.',
   cheapestExcluded: '{excluded} in-stock offers with unknown landed price are not compared.',
   restockPendingBody: 'Their known subtotals are below the {basis} of {reference}, but the totals are unconfirmed, so they may not be cheaper.',

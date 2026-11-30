@@ -54,7 +54,7 @@ const shown = insights.slice(0, limit);
         <div class="min-w-0">
           <p class="text-xs font-semibold" style={`color: ${tone.color}`}>{L.tone[i.tone]}{i.gb !== null && <span class="num"> · {i.gb} GB</span>}</p>
           <p class="mt-0.5 font-semibold leading-snug">{sentence(i, headOf(i))}</p>
-          {!compact && <p class="mt-1 text-sm leading-relaxed text-[var(--color-ink-soft)]">{sentence(i, bodyOf(i))}{i.kind === 'cheapest_per_gb_overall' && Number(i.values.excluded) > 0 ? ` ${sentence(i, L.cheapestExcluded)}` : ''}</p>}
+          {!compact && <p class="mt-1 text-sm leading-relaxed text-[var(--color-ink-soft)]">{sentence(i, bodyOf(i))}{i.kind === 'cheapest_per_gb_overall' && Number(i.values.excluded) > 0 ? ` ${sentence(i, L.cheapestExcluded)}` : ''}{i.kind === 'best_value_in_stock' && Number(i.values.excluded) > 0 ? ` ${sentence(i, L.bestExcluded)}` : ''}</p>}
           <p class="mt-2 text-xs text-[var(--color-ink-soft)]">
             {L.evidence}:{' '}
             {uniqueSkus(i.rows).map((sku, k) => (

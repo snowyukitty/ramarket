@@ -39,6 +39,25 @@ describe('insights', () => {
     expect(kinds(withSold(golden(), [517800, 210000]))).not.toContain('retail_above_sold');
   });
 
+  it('no sales comparison when an in-stock offer with unknown costs could undercut the highest sale', () => {
+    const s = withSold(golden(), [250000, 210000]);
+    add(s, 0, { item_subtotal_minor: 200000, shipping_state: 'unknown' });
+    expect(kinds(s)).not.toContain('retail_above_sold');
+    const best = insights(s, [128]).find((i) => i.kind === 'best_value_in_stock');
+    expect(best?.values.excluded).toBe(1);
+  });
+
+  it('matrix picks the latest listing by parsed time across offsets', () => {
+    const s = golden();
+    (s.observations[0] as Observation).observed_at = '2026-11-29T17:00:00+09:00';
+    (s.observations[0] as Observation).availability = 'out_of_stock';
+    add(s, 0, { availability: 'in_stock', observed_at: '2026-11-29T08:45:00Z', item_subtotal_minor: 509800 });
+    s.generated_at = '2026-11-29T18:00:00+09:00';
+    const cell = coverage(buildView(s, null, contracts)).cells['CP2K64G56C46U5']?.['ark'];
+    expect(cell?.state).toBe('in_stock');
+    expect(cell?.row?.knownMinor).toBe(509800);
+  });
+
   it('sales comparison cites both sides and the sales section', () => {
     const i = insights(withSold(golden(), [250000, 210000])).find((x) => x.kind === 'retail_above_sold');
     expect(i?.rows.map((r) => r.sku.sku_id)).toEqual(['CP2K64G56C46U5', 'CT2K64G56C46U5']);
