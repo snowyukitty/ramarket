@@ -1,0 +1,10 @@
+---
+import Pages from '../../../components/Pages.astro';
+import { TIERS } from '../../../data/site.ts';
+
+export function getStaticPaths() {
+  return TIERS.map((gb) => ({ params: { tier: `${gb}gb` } }));
+}
+const { tier } = Astro.params;
+---
+<Pages locale="en" page="tier" param={tier} />

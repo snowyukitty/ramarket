@@ -1,0 +1,176 @@
+---
+// One component renders every secondary page so each locale route is a
+// two-line file. `page` selects the view; `param` carries a tier or SKU slug.
+import Base from '../layouts/Base.astro';
+import DimmDrawing from './DimmDrawing.astro';
+import ObservationTable from './ObservationTable.astro';
+import SoldTimeline from './SoldTimeline.astro';
+import TierSection from './TierSection.astro';
+import { TIERS, siteData } from '../data/site.ts';
+import { formatJst, localePath, t, type Locale } from '../i18n/index.ts';
+import { fill, pageLabels } from '../i18n/pages.ts';
+import { byTierRows } from '../lib/selectors.ts';
+
+interface Props {
+  locale: Locale;
+  page: 'tier' | 'sold' | 'sku' | 'compat' | 'data' | 'about';
+  param?: string;
+}
+const { locale, page, param = '' } = Astro.props;
+const L = pageLabels(locale);
+const data = siteData();
+const { view, contracts } = data;
+const refs = new Map(contracts.references.references.map((r) => [r.ref_id, r]));
+const verifiedUrl = (refId: string) => {
+  const r = refs.get(refId);
+  return r && r.status === 'verified' ? r.url : null;
+};
+const boards = new Map(contracts.catalog.boards.map((b) => [b.board_key, b]));
+
+const tierGb = page === 'tier' ? Number.parseInt(param, 10) : 0;
+const sku = page === 'sku' ? contracts.catalog.skus.find((s) => s.sku_id.toLowerCase() === param) : undefined;
+const path = page === 'tier' ? `/market/${param}/` : page === 'sku' ? `/sku/${param}/` : `/${page}/`;
+const title =
+  page === 'tier' ? fill(L.tierTitle, { gb: tierGb }) : page === 'sold' ? L.soldTitle : page === 'sku' ? `${sku?.sku_id ?? ''} — ${L.skuTitle}` : page === 'compat' ? L.compatTitle : page === 'data' ? L.dataTitle : L.aboutTitle;
+const snapshotFiles = data.allSnapshots;
+const yn = (v: boolean | null) => (v === null ? L.unknown : v ? L.yes : L.no);
+---
+<Base locale={locale} path={path} title={title}>
+  <section class="py-8">
+    <h1 class="text-3xl">{page === 'sku' ? <span lang="en" class="num">{sku?.sku_id}</span> : title}</h1>
+
+    {page === 'tier' && (
+      <>
+        <p class="mt-3 max-w-3xl leading-relaxed text-[var(--color-ink-soft)]">{L.tierLede}</p>
+        <TierSection locale={locale} gb={tierGb} figStart={1} />
+      </>
+    )}
+
+    {page === 'sold' && (
+      <>
+        <p class="mt-3 max-w-3xl leading-relaxed text-[var(--color-ink-soft)]">{L.soldLede}</p>
+        {TIERS.map((gb, i) => {
+          const rows = byTierRows(view.rows, gb).filter((r) => r.segment === 'sold_comp');
+          return (
+            <section class="rule-top mt-6 pt-4">
+              <h2 class="text-2xl num">{gb} GB</h2>
+              <SoldTimeline rows={rows} locale={locale} figNo={i + 1} />
+              {rows.length > 0 && <ObservationTable rows={rows} locale={locale} generatedAt={view.generatedAt} caption={`${L.soldTitle} · ${gb} GB`} />}
+            </section>
+          );
+        })}
+      </>
+    )}
+
+    {page === 'sku' && sku && (
+      <>
+        <p class="mt-1 text-[var(--color-ink-soft)]"><span lang="en">{sku.line.startsWith(sku.brand) ? sku.line : `${sku.brand} ${sku.line}`}</span> · {sku.kit_gb} GB ({sku.module_count}×{sku.module_gb}) · {sku.form_factor}</p>
+        <div class="mt-6 grid gap-8 md:grid-cols-[1.2fr_1fr]">
+          <DimmDrawing sku={sku} caption={L.skuDrawing} />
+          <div>
+            <h2 class="text-xl">{L.skuSpec}</h2>
+            {sku.spec_status !== 'verified' && <p class="mt-2 border-l-2 border-[var(--color-ochre)] pl-3 text-sm">{L.skuSpecPending}</p>}
+            <dl class="mt-3 grid grid-cols-[8em_1fr] gap-y-2 text-sm">
+              <dt class="text-[var(--color-ink-soft)]">{L.specRated}</dt>
+              <dd class="num">DDR5-{sku.rated.speed_mts} CL{sku.rated.cas}{sku.rated.timings ? ` (${sku.rated.timings})` : ''}</dd>
+              <dt class="text-[var(--color-ink-soft)]">{L.specVoltage}</dt>
+              <dd class="num">{sku.rated.voltage_mv ? `${(sku.rated.voltage_mv / 1000).toFixed(2)} V` : L.unknown}</dd>
+              <dt class="text-[var(--color-ink-soft)]">{L.specProfile}</dt>
+              <dd class="num" lang="en">{sku.rated.profile.replace('_', ' + ').toUpperCase()}</dd>
+              <dt class="text-[var(--color-ink-soft)]">{L.specJedec}</dt>
+              <dd class="num">{sku.jedec ? `DDR5-${sku.jedec.speed_mts} CL${sku.jedec.cas}${sku.jedec.voltage_mv ? ` · ${(sku.jedec.voltage_mv / 1000).toFixed(2)} V` : ''}` : L.unknown}</dd>
+              <dt class="text-[var(--color-ink-soft)]">{L.specHeatspreader}</dt>
+              <dd>{yn(sku.heatspreader)}</dd>
+              <dt class="text-[var(--color-ink-soft)]">{L.specPcb}</dt>
+              <dd>{sku.pcb_sides === 'double' ? L.pcbDouble : sku.pcb_sides === 'single' ? L.pcbSingle : L.unknown}</dd>
+            </dl>
+            {sku.refs.map((r) => verifiedUrl(r)).filter(Boolean).map((u) => (
+              <p class="mt-2 text-xs"><a href={u as string} rel="noopener noreferrer nofollow" target="_blank">{L.compatSource}: {new URL(u as string).hostname}</a></p>
+            ))}
+          </div>
+        </div>
+        <h2 class="mt-8 text-xl">{L.skuQvl}</h2>
+        <ul class="mt-2 space-y-1 text-sm">
+          {contracts.catalog.qvl.filter((q) => q.relates_to_sku_ids.includes(sku.sku_id)).map((q) => (
+            <li>
+              <span lang="en">{boards.get(q.board_key)?.vendor} {boards.get(q.board_key)?.model}</span> —
+              {q.match === 'exact_kit' ? L.compatExact : `${L.compatInferred}: `}{q.match !== 'exact_kit' && <span lang="en" class="num">{q.listed_part}</span>}
+              <span class="num text-[var(--color-ink-soft)]"> · DDR5-{q.tested_speed_mts} · {fill(L.compatPopulation, { n: q.dimm_population })} · {q.checked_on}</span>
+            </li>
+          ))}
+        </ul>
+        <h2 class="mt-8 text-xl">{L.skuObs}</h2>
+        {view.rows.some((r) => r.sku.sku_id === sku.sku_id) ? (
+          <ObservationTable rows={view.rows.filter((r) => r.sku.sku_id === sku.sku_id)} locale={locale} generatedAt={view.generatedAt} caption={sku.sku_id} />
+        ) : (
+          <p class="mt-2 text-[var(--color-slate)]">{L.skuNoObs}</p>
+        )}
+      </>
+    )}
+
+    {page === 'compat' && (
+      <>
+        <p class="mt-3 max-w-3xl leading-relaxed text-[var(--color-ink-soft)]">{L.compatLede}</p>
+        <figure class="my-6">
+          <svg viewBox="0 0 640 150" role="img" aria-label={L.compatDiagram} class="block w-full max-w-[640px]">
+            <rect x="20" y="30" width="120" height="70" fill="#EFEBE2" stroke="#2F4B7C" stroke-width="2" />
+            <text x="80" y="70" text-anchor="middle" font-size="13" fill="#1B1F24">×1</text>
+            <text x="80" y="125" text-anchor="middle" font-size="12" fill="#4A5058">{L.compatInferred}</text>
+            <text x="250" y="72" text-anchor="middle" font-size="28" fill="#C8553D">≠</text>
+            <rect x="360" y="30" width="120" height="70" fill="#EFEBE2" stroke="#2F4B7C" stroke-width="2" />
+            <rect x="490" y="30" width="120" height="70" fill="#EFEBE2" stroke="#2F4B7C" stroke-width="2" />
+            <text x="485" y="70" text-anchor="middle" font-size="13" fill="#1B1F24">×2 kit</text>
+            <text x="485" y="125" text-anchor="middle" font-size="12" fill="#4A5058">{L.compatExact}</text>
+          </svg>
+          <figcaption class="text-xs text-[var(--color-ink-soft)]">{L.compatDiagram}</figcaption>
+        </figure>
+        <div class="overflow-x-auto">
+          <table class="data-table sm:min-w-[640px]">
+            <thead><tr><th scope="col">{L.compatBoard}</th>{contracts.catalog.skus.map((s) => <th scope="col"><a href={localePath(locale, `/sku/${s.sku_id.toLowerCase()}/`)} lang="en" class="num">{s.sku_id}</a></th>)}</tr></thead>
+            <tbody>
+              {contracts.catalog.boards.map((b) => (
+                <tr>
+                  <td><span lang="en">{b.vendor} {b.model}</span><div class="text-xs text-[var(--color-ink-soft)]">{b.chipset} · {b.dimm_slots} DIMM{verifiedUrl(b.qvl_ref) && <> · <a href={verifiedUrl(b.qvl_ref) as string} rel="noopener noreferrer nofollow" target="_blank">{L.compatSource}</a></>}</div></td>
+                  {contracts.catalog.skus.map((s) => {
+                    const q = contracts.catalog.qvl.find((r) => r.board_key === b.board_key && r.relates_to_sku_ids.includes(s.sku_id));
+                    return (
+                      <td data-label={s.sku_id} class="text-xs">
+                        {!q ? <span class="text-[var(--color-slate)]">{L.compatNotListed}</span> : q.match === 'exact_kit' ? <strong class="text-[var(--color-indigo)]">● {L.compatExact}</strong> : <span class="text-[var(--color-ochre)]">◐ {L.compatInferred}</span>}
+                        {q && <div class="num text-[var(--color-ink-soft)]">DDR5-{q.tested_speed_mts} · {fill(L.compatPopulation, { n: q.dimm_population })}</div>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {contracts.catalog.boards.length < 3 && <p class="mt-4 border-l-2 border-[var(--color-ochre)] pl-3 text-sm">{L.compatPending}</p>}
+      </>
+    )}
+
+    {page === 'data' && (
+      <>
+        <p class="mt-3 max-w-3xl leading-relaxed text-[var(--color-ink-soft)]">{L.dataLede}</p>
+        <h2 class="rule-top mt-8 pt-4 text-xl">{L.dataLatest}</h2>
+        <p class="mt-2 num text-sm"><a href={`/data/${data.snapshotPath}`} download>{data.snapshotId}.json</a> · <a href="/data/latest.json">latest.json</a> · <time datetime={view.generatedAt}>{formatJst(view.generatedAt, locale)}</time></p>
+        <h2 class="rule-top mt-8 pt-4 text-xl">{L.dataAll}</h2>
+        <ul class="mt-2 num text-sm">{snapshotFiles.map((f) => <li><a href={`/data/${f}`} download>{f.replace('snapshots/', '')}</a></li>)}</ul>
+        <h2 class="rule-top mt-8 pt-4 text-xl">{L.dataContracts}</h2>
+        <ul class="mt-2 num text-sm">
+          {['ramarket.snapshot.v1.schema.json', 'public-sources.v1.json', 'references.v1.json', 'catalog.v1.json'].map((f) => <li><a href={`/data/contracts/${f}`}>{f}</a></li>)}
+        </ul>
+        <p class="mt-6 text-sm">CC BY 4.0 · {L.dataAttribution}</p>
+      </>
+    )}
+
+    {page === 'about' && (
+      <div class="mt-4 max-w-3xl space-y-4 leading-relaxed">
+        <p>{L.aboutBody}</p>
+        <p>{L.aboutNotAdvice}</p>
+        <p>{L.aboutContact} <a href="https://github.com/snowyukitty/ramarket/issues" rel="noopener noreferrer">GitHub Issues</a></p>
+        <p class="text-sm text-[var(--color-ink-soft)]">{t(locale, 'footer.license')} · {L.aboutTrademarks}</p>
+      </div>
+    )}
+  </section>
+</Base>

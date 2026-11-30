@@ -1,0 +1,88 @@
+---
+// 成交時間軸: dated sales with a running-median step line, plus an undated strip.
+import { scaleLinear, scaleTime } from 'd3-scale';
+import { formatDateJst, yen, type Locale } from '../i18n/index.ts';
+import { soldTimeline, stat, type Row } from '../lib/selectors.ts';
+import { pageLabels } from '../i18n/pages.ts';
+
+interface Props {
+  rows: Row[];
+  locale: Locale;
+  figNo: number;
+}
+const { rows, locale, figNo } = Astro.props;
+const L = pageLabels(locale);
+const { dated, undated } = soldTimeline(rows);
+const all = [...dated, ...undated].filter((r) => r.landedMinor !== null);
+const W = 900;
+const H = 240;
+const M = { l: 70, r: 20, t: 16, b: 40 };
+const prices = all.map((r) => r.landedMinor as number);
+const lo = prices.length ? Math.min(...prices) : 0;
+const hi = prices.length ? Math.max(...prices) : 1;
+const y = scaleLinear().domain([lo * 0.92, hi * 1.05]).range([H - M.b, M.t]).nice();
+const times = dated.map((r) => Date.parse(r.obs.ended_at as string));
+const t0 = times.length ? Math.min(...times) : 0;
+const t1 = times.length ? Math.max(...times) : 1;
+const x = scaleTime().domain([new Date(t0 - 86_400_000), new Date(t1 + 86_400_000)]).range([M.l, W - M.r]);
+// Running median of dated, exact-priced sales.
+const steps: Array<[number, number]> = [];
+const acc: number[] = [];
+for (const r of dated) {
+  if (r.landedMinor === null) continue;
+  acc.push(r.landedMinor);
+  steps.push([x(new Date(Date.parse(r.obs.ended_at as string))), y(stat(acc).median as number)]);
+}
+const stepPath = steps.map(([sx, sy], i) => (i === 0 ? `M${sx},${sy}` : `H${sx}V${sy}`)).join('');
+const yTicks = y.ticks(4);
+---
+{all.length === 0 ? (
+  <p class="my-6 text-[var(--color-slate)]">{L.soldNone}</p>
+) : (
+  <figure class="my-6">
+    <figcaption class="mb-2 flex flex-wrap gap-x-3 items-baseline">
+      <span class="figure-label">{locale === 'en' ? `Fig. ${figNo}` : `圖 ${figNo}`}</span>
+      <span class="figure-label">{L.soldTimeline}</span>
+      <span class="num text-xs text-[var(--color-ink-soft)]">n = {dated.length} / {undated.length}</span>
+    </figcaption>
+    {dated.length > 0 && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={L.soldTimeline} class="block w-full">
+        {yTicks.map((v) => (
+          <g>
+            <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} stroke="#C9C3B6" />
+            <text x={M.l - 8} y={y(v) + 4} text-anchor="end" font-size="11" fill="#4A5058" font-family="IBM Plex Mono, monospace">{yen(v)}</text>
+          </g>
+        ))}
+        <path d={stepPath} fill="none" stroke="#2F4B7C" stroke-width="2" />
+        {dated.filter((r) => r.landedMinor !== null).map((r) => (
+          <circle cx={x(new Date(Date.parse(r.obs.ended_at as string)))} cy={y(r.landedMinor as number)} r="5" fill="#F7F5F0" stroke="#2F4B7C" stroke-width="2">
+            <title>{`${r.sku.sku_id} · ${yen(r.landedMinor as number)} · ${formatDateJst(r.obs.ended_at as string)}`}</title>
+          </circle>
+        ))}
+        {x.ticks(5).map((d) => (
+          <text x={x(d)} y={H - 14} text-anchor="middle" font-size="11" fill="#4A5058" font-family="IBM Plex Mono, monospace">{formatDateJst(d.toISOString()).slice(5)}</text>
+        ))}
+        <text x={W - M.r} y={M.t + 10} text-anchor="end" font-size="11" fill="#2F4B7C">— {L.soldMedianStep}</text>
+      </svg>
+    )}
+    {undated.length > 0 && (
+      <div class="mt-4">
+        <p class="kicker mb-1">{L.soldStrip}</p>
+        <svg viewBox={`0 0 ${W} 48`} role="img" aria-label={L.soldStrip} class="block w-full">
+          <line x1={M.l} x2={W - M.r} y1="20" y2="20" stroke="#C9C3B6" />
+          {undated.filter((r) => r.landedMinor !== null).map((r) => {
+            const sx = M.l + ((r.landedMinor as number) - lo * 0.92) / (hi * 1.05 - lo * 0.92) * (W - M.l - M.r);
+            return (
+              <g>
+                <line x1={sx} x2={sx} y1="8" y2="32" stroke="#2F4B7C" stroke-width="2" />
+                <title>{`${r.sku.sku_id} · ${yen(r.landedMinor as number)}`}</title>
+              </g>
+            );
+          })}
+          <text x={M.l} y="44" font-size="11" fill="#4A5058" font-family="IBM Plex Mono, monospace">{yen(Math.round(lo * 0.92))}</text>
+          <text x={W - M.r} y="44" text-anchor="end" font-size="11" fill="#4A5058" font-family="IBM Plex Mono, monospace">{yen(Math.round(hi * 1.05))}</text>
+        </svg>
+      </div>
+    )}
+  </figure>
+)}

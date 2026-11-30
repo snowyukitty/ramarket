@@ -113,6 +113,11 @@ function main(): void {
       if (/^(https?:)?\/\//i.test(url) && !isLinkNav) fail(`${r}: external ${tag} ${url}`);
       if (tag === 'iframe') fail(`${r}: iframe not allowed`);
     }
+    for (const m of text.matchAll(/\bhref=["'](\/[^"'#?]*)/g)) {
+      const target = join(DIST, decodeURIComponent(m[1] ?? '/'));
+      const ok = existsSync(target) && (statSync(target).isFile() || existsSync(join(target, 'index.html')));
+      if (!ok) fail(`${r}: broken internal link ${m[1]}`);
+    }
     for (const m of text.matchAll(/<a\b[^>]*href=["'](https?:\/\/[^"']+)["'][^>]*>/gi)) {
       const a = m[0];
       const url = new URL(m[1] ?? '');

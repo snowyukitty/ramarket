@@ -1,0 +1,91 @@
+---
+// Evergreen technical explainers (zh-Hant full text). All figures are
+// build-time SVG computed from stated formulas, not images.
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  slug: 'udimm-vs-sodimm' | 'jedec-vs-expo';
+}
+const { slug } = Astro.props;
+const fwl = (cl: number, mts: number) => (cl * 2000) / mts; // ns
+const latencyRows = [
+  { label: 'DDR5-5600 CL46（JEDEC）', cl: 46, mts: 5600 },
+  { label: 'DDR5-5600 CL40（EXPO／XMP）', cl: 40, mts: 5600 },
+  { label: 'DDR5-6000 CL30（EXPO／XMP）', cl: 30, mts: 6000 },
+];
+const maxNs = Math.max(...latencyRows.map((r) => fwl(r.cl, r.mts)));
+const titles = {
+  'udimm-vs-sodimm': '桌機 UDIMM 與筆電 SODIMM：怎麼一眼分辨',
+  'jedec-vs-expo': 'JEDEC 與 EXPO／XMP：同樣 5600，延遲為什麼不同',
+};
+---
+<Base locale="zh-Hant" path={`/guide/${slug}/`} title={titles[slug]} alternates={['zh-Hant']}>
+  <article class="mx-auto max-w-3xl py-8 leading-relaxed">
+    <p class="kicker">技術說明</p>
+    <h1 class="mt-1 text-3xl">{titles[slug]}</h1>
+
+    {slug === 'udimm-vs-sodimm' && (
+      <>
+        <p class="mt-4">二手市場最常見的誤買，是把筆電用的 SODIMM 當成桌機記憶體。兩者都寫「DDR5」，容量與時脈也可能完全相同，但尺寸、針腳數與防呆缺口都不一樣，互相插不進去。</p>
+        <figure class="my-6">
+          <svg viewBox="0 0 640 230" role="img" aria-label="UDIMM 133.35 mm 288 針 與 SODIMM 69.6 mm 262 針 等比例對照" class="block w-full">
+            <g transform="translate(20,20)">
+              <rect width={133.35 * 4.4} height="62" rx="3" fill="#3a4049" />
+              {Array.from({ length: 96 }, (_, i) => i * (133.35 * 4.4 - 10) / 96 + 5).filter((x) => Math.abs(x - 133.35 * 4.4 * 0.465) > 6).map((x) => <rect x={x} y="50" width="3.6" height="10" fill="#c9a227" />)}
+              <text x={133.35 * 2.2} y="32" text-anchor="middle" fill="#F7F5F0" font-size="14">桌機 UDIMM</text>
+              <text x="0" y="82" font-size="12" fill="#4A5058" font-family="IBM Plex Mono, monospace">133.35 mm · 288 pin</text>
+            </g>
+            <g transform="translate(20,130)">
+              <rect width={69.6 * 4.4} height="58" rx="3" fill="#2f6b4f" />
+              {Array.from({ length: 52 }, (_, i) => i * (69.6 * 4.4 - 10) / 52 + 5).filter((x) => Math.abs(x - 69.6 * 4.4 * 0.43) > 6).map((x) => <rect x={x} y="46" width="3.6" height="10" fill="#c9a227" />)}
+              <text x={69.6 * 2.2} y="30" text-anchor="middle" fill="#F7F5F0" font-size="14">筆電 SODIMM</text>
+              <text x="0" y="78" font-size="12" fill="#4A5058" font-family="IBM Plex Mono, monospace">69.6 mm · 262 pin</text>
+            </g>
+          </svg>
+          <figcaption class="text-xs text-[var(--color-ink-soft)]">等比例示意：DDR5 UDIMM 寬約 133.35 mm、288 針；DDR5 SODIMM 寬約 69.6 mm、262 針。</figcaption>
+        </figure>
+        <h2 class="mt-8 text-xl">購買時的檢查清單</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-6">
+          <li>型號：Crucial 的桌機款以 <span lang="en" class="num">U5</span> 結尾（例如 <span lang="en" class="num">CT2K64G56C46U5</span>），筆電款以 <span lang="en" class="num">S5</span> 結尾。</li>
+          <li>標題或規格寫著 <span lang="en">SO-DIMM</span>、<span lang="ja">ノート用</span>、<span lang="en">Laptop</span> 的，一律不是桌機用。</li>
+          <li>伺服器用的 <span lang="en">RDIMM</span> 雖然也是 288 針，但不能用在一般桌機主機板上。</li>
+          <li>二手刊登只有一張照片時，先確認長度與缺口位置；本站對尺寸未確認的紀錄會標示「規格未確認」，不納入統計。</li>
+        </ul>
+      </>
+    )}
+
+    {slug === 'jedec-vs-expo' && (
+      <>
+        <p class="mt-4">記憶體盒子上的 5600 是「每秒傳輸次數」（MT/s），CL 是讀取第一筆資料要等的時脈數。真正影響反應時間的是兩者合起來的「首字延遲」：</p>
+        <p class="my-4 border-l-2 border-[var(--color-indigo)] pl-4 num">首字延遲（ns）＝ CL × 2000 ÷ MT/s</p>
+        <figure class="my-6">
+          <svg viewBox="0 0 640 150" role="img" aria-label="首字延遲比較" class="block w-full">
+            {latencyRows.map((r, i) => {
+              const ns = fwl(r.cl, r.mts);
+              const w = (ns / maxNs) * 360;
+              return (
+                <g transform={`translate(0,${16 + i * 42})`}>
+                  <text x="0" y="16" font-size="13" fill="#1B1F24">{r.label}</text>
+                  <rect x="230" y="2" width={w} height="20" fill={i === 0 ? '#5B6770' : '#2F4B7C'} />
+                  <text x={236 + w} y="17" font-size="12" fill="#1B1F24" font-family="IBM Plex Mono, monospace">{ns.toFixed(2)} ns</text>
+                </g>
+              );
+            })}
+          </svg>
+          <figcaption class="text-xs text-[var(--color-ink-soft)]">由公式計算，數值越小越快。</figcaption>
+        </figure>
+        <h2 class="mt-8 text-xl">JEDEC：插上就會跑的規格</h2>
+        <p class="mt-2">JEDEC 是業界標準規格。像 <span lang="en" class="num">CT2K64G56C46U5</span> 這類「原生 5600」的記憶體，主機板不用另外設定就會以 5600 CL46 運作，電壓 1.1 V。</p>
+        <h2 class="mt-8 text-xl">EXPO／XMP：需要手動開啟的超頻設定檔</h2>
+        <p class="mt-2">標示 5600 CL40 的套組，常常是預設以 JEDEC（例如 4800）開機，要在 BIOS 開啟 AMD EXPO 或 Intel XMP 才會跑到標示速度，電壓也較高。能否穩定，取決於 CPU、主機板與 BIOS，不保證每台都能達到。</p>
+        <h2 class="mt-8 text-xl">怎麼選</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-6">
+          <li>重視穩定、不想調 BIOS：選 JEDEC 原生速度的套組。</li>
+          <li>願意開 EXPO、能接受偶爾要降速：可考慮低 CL 套組，但先查主機板的相容清單。</li>
+          <li>大容量（例如 2×64 GB）時，主機板與 CPU 的實際上限往往比記憶體標示更重要。</li>
+        </ul>
+      </>
+    )}
+    <p class="mt-10 text-sm text-[var(--color-ink-soft)]">本頁為一般技術說明，不構成購買建議；實際相容性以各廠商官方資料為準。</p>
+  </article>
+</Base>

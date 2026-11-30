@@ -19,8 +19,13 @@ const desc = description ?? t(locale, 'site.description');
 const canonical = new URL(localePath(locale, path), Astro.site).href;
 const nav: Array<[string, Parameters<typeof t>[1]]> = [
   ['/', 'nav.market'],
+  ['/sold/', 'nav.sold'],
   ['/compare/', 'nav.compare'],
+  ['/compat/', 'nav.compat'],
+  ['/guide/', 'nav.guides'],
   ['/methodology/', 'nav.methodology'],
+  ['/data/', 'nav.data'],
+  ['/about/', 'nav.about'],
 ];
 const htmlLang = locale === 'zh-Hant' ? 'zh-Hant' : locale;
 ---
@@ -69,7 +74,7 @@ const htmlLang = locale === 'zh-Hant' ? 'zh-Hant' : locale;
       </div>
       <nav aria-label="primary" class="flex flex-wrap gap-x-5 gap-y-1 border-b hairline py-2 text-sm">
         {nav.map(([p, key]) => (
-          <a href={localePath(locale, p)} aria-current={p === path ? 'page' : undefined} class={p === path ? 'font-semibold text-[var(--color-ink)] no-underline' : 'no-underline'}>
+          <a href={p === '/guide/' ? p : localePath(locale, p)} hreflang={p === '/guide/' && locale !== 'zh-Hant' ? 'zh-Hant' : undefined} aria-current={p === path ? 'page' : undefined} class={p === path ? 'font-semibold text-[var(--color-ink)] no-underline' : 'no-underline'}>
             {t(locale, key)}
           </a>
         ))}

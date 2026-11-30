@@ -1,0 +1,58 @@
+---
+import ObservationTable from './ObservationTable.astro';
+import PriceLadder from './PriceLadder.astro';
+import SpreadGauge from './SpreadGauge.astro';
+import { siteData } from '../data/site.ts';
+import { formatDateJst, localePath, man, t, yen, type Locale } from '../i18n/index.ts';
+import { byTierRows, kpis, spreadBp } from '../lib/selectors.ts';
+
+interface Props {
+  locale: Locale;
+  gb: number;
+  figStart: number;
+  /** Heading level and link to the tier page (on the home page). */
+  linkToTier?: boolean;
+}
+const { locale, gb, figStart, linkToTier = false } = Astro.props;
+const data = siteData();
+const { view } = data;
+const tierRows = byTierRows(view.rows, gb);
+const k = kpis(view, gb);
+const spread = spreadBp(view, gb);
+const asOf = formatDateJst(view.generatedAt);
+---
+<section class="rule-top mt-6 pt-6" aria-labelledby={`tier-${gb}`}>
+  <h2 id={`tier-${gb}`} class="text-2xl">
+    {linkToTier ? <a class="text-[var(--color-ink)] no-underline hover:underline" href={localePath(locale, `/market/${gb}gb/`)}><span class="num">{gb} GB</span></a> : <span class="num">{gb} GB</span>}
+    <span class="text-base text-[var(--color-ink-soft)]">DDR5 UDIMM</span>
+  </h2>
+  <div class="mt-4 grid items-start gap-4 sm:grid-cols-3">
+    <div class="border hairline p-4">
+      <p class="kicker">{t(locale, 'home.kpi.lowest_retail')}</p>
+      {k.lowestRetailInStock ? (
+        <>
+          <p class="num mt-1 text-2xl">{yen(k.lowestRetailInStock.landedMinor as number)}</p>
+          <p class="text-xs text-[var(--color-ink-soft)]">{man(locale, k.lowestRetailInStock.landedMinor as number)} <a href={localePath(locale, `/sku/${k.lowestRetailInStock.sku.sku_id.toLowerCase()}/`)} lang="en">{k.lowestRetailInStock.sku.sku_id}</a></p>
+        </>
+      ) : (
+        <p class="mt-1 text-[var(--color-slate)]">{t(locale, 'home.kpi.none')}</p>
+      )}
+      <p class="num mt-1 text-xs text-[var(--color-ink-soft)]">{t(locale, 'home.kpi.n', { n: k.retailInStock.n })}</p>
+    </div>
+    <div class="border hairline p-4">
+      <p class="kicker">{t(locale, 'home.kpi.sold_median')}</p>
+      {k.sold.median !== null ? (
+        <>
+          <p class="num mt-1 text-2xl">{yen(k.sold.median)}</p>
+          <p class="text-xs text-[var(--color-ink-soft)]">{man(locale, k.sold.median)}</p>
+        </>
+      ) : (
+        <p class="mt-1 text-[var(--color-slate)]">{t(locale, 'home.kpi.none')}</p>
+      )}
+      <p class="num mt-1 text-xs text-[var(--color-ink-soft)]">{t(locale, 'home.kpi.n', { n: k.sold.n })}</p>
+    </div>
+    <SpreadGauge spreadBp={spread} locale={locale} figNo={figStart + 1} nSold={k.sold.n} nRetail={k.retailInStock.n} />
+  </div>
+  <PriceLadder rows={tierRows} locale={locale} figNo={figStart} snapshotId={data.snapshotId} asOf={asOf} />
+  <ObservationTable rows={tierRows} locale={locale} generatedAt={view.generatedAt} caption={`${t(locale, 'home.table.title')} · ${gb} GB`} />
+</section>

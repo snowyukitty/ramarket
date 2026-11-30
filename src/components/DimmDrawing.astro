@@ -1,0 +1,54 @@
+---
+// Parametric DIMM drawing generated from catalog fields (never a photo).
+// UDIMM: 133.35 mm wide, 288 pins, notch offset; SODIMM: 69.6 mm, 262 pins.
+import type { Sku } from '../lib/types.ts';
+
+interface Props {
+  sku: Sku;
+  caption: string;
+}
+const { sku, caption } = Astro.props;
+const udimm = sku.form_factor === 'UDIMM';
+const widthMm = udimm ? 133.35 : 69.6;
+const heightMm = udimm ? 31.25 : 30;
+const S = 4.2; // px per mm
+const W = widthMm * S;
+const H = heightMm * S;
+const PAD = 16;
+// DDR5 UDIMM key notch sits slightly left of centre (pin 144/145 boundary).
+const notchX = udimm ? W * 0.465 : W * 0.43;
+const pins = udimm ? 144 : 131; // per side, drawn on the front edge
+const pinW = (W - 12) / pins;
+const chips = sku.module_gb >= 32 ? 8 : 4;
+const chipW = (W - 40) / chips - 6;
+const label = `${sku.module_gb} GB · DDR5-${sku.rated.speed_mts} · CL${sku.rated.cas}`;
+---
+<figure class="my-4">
+  <svg viewBox={`0 0 ${W + PAD * 2} ${H + PAD * 2 + 24}`} role="img" aria-label={`${sku.sku_id} ${sku.form_factor} ${label}`} class="block w-full max-w-[640px]">
+    <g transform={`translate(${PAD},${PAD})`}>
+      <rect x="0" y="0" width={W} height={H} rx="3" fill={sku.heatspreader ? '#3a4049' : '#2f6b4f'} stroke="#1B1F24" stroke-width="1.2" />
+      {!sku.heatspreader && Array.from({ length: chips }, (_, i) => (
+        <rect x={20 + i * (chipW + 6)} y={H * 0.18} width={chipW} height={H * 0.42} rx="1.5" fill="#15191e" />
+      ))}
+      {sku.heatspreader && (
+        <g>
+          <rect x="6" y="6" width={W - 12} height={H * 0.66} rx="2" fill="#4b525c" />
+          {Array.from({ length: 12 }, (_, i) => <line x1={20 + i * ((W - 40) / 11)} x2={20 + i * ((W - 40) / 11)} y1="10" y2={H * 0.66} stroke="#5d6570" stroke-width="2" />)}
+        </g>
+      )}
+      <rect x={W / 2 - 64} y={H * 0.26} width="128" height="22" fill="#F7F5F0" opacity="0.92" />
+      <text x={W / 2} y={H * 0.26 + 15} text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="#1B1F24">{sku.sku_id}</text>
+      {Array.from({ length: pins }, (_, i) => {
+        const x = 6 + i * pinW;
+        if (Math.abs(x - notchX) < pinW * 2) return null;
+        return <rect x={x} y={H - 14} width={Math.max(pinW - 0.6, 0.4)} height="12" fill="#c9a227" />;
+      })}
+      <path d={`M${notchX - 5},${H} v-12 h10 v12 z`} fill="#F7F5F0" />
+      <line x1="0" x2={W} y1={H + 12} y2={H + 12} stroke="#5B6770" stroke-width="1" />
+      <line x1="0" x2="0" y1={H + 7} y2={H + 17} stroke="#5B6770" />
+      <line x1={W} x2={W} y1={H + 7} y2={H + 17} stroke="#5B6770" />
+      <text x={W / 2} y={H + 24} text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="#4A5058">{`${widthMm} mm · ${udimm ? 288 : 262}-pin ${sku.form_factor}`}</text>
+    </g>
+  </svg>
+  <figcaption class="mt-1 text-xs text-[var(--color-ink-soft)]">{caption}</figcaption>
+</figure>

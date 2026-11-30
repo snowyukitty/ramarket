@@ -1,0 +1,10 @@
+---
+import Pages from '../../components/Pages.astro';
+import { loadContracts } from '../../lib/load.ts';
+
+export function getStaticPaths() {
+  return loadContracts().catalog.skus.map((s) => ({ params: { sku: s.sku_id.toLowerCase() } }));
+}
+const { sku } = Astro.params;
+---
+<Pages locale="zh-Hant" page="sku" param={sku} />
