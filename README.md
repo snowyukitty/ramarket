@@ -1,0 +1,48 @@
+# ramarket
+
+**RAM market observatory for Japan** — a static, illustrated record of DDR5 desktop
+memory prices observed at Japanese retailers and secondhand markets, published at
+<https://ramarket.pages.dev>.
+
+- Primary locale: Traditional Chinese (`zh-Hant`) at `/`; Japanese at `/ja/` and
+  English at `/en/` mirror the data pages.
+- Every price is a dated, past-tense observation. Nothing on the site is live stock,
+  a price guarantee, purchase advice, or an affiliate offer.
+- No merchant photos, no scraping, no affiliate links, no tracking scripts.
+
+## What is in this repository
+
+| Path | Purpose |
+| --- | --- |
+| `contracts/` | The public snapshot contract: JSON Schema, per-store public-source policy, curated reference table |
+| `data/` | Immutable published snapshots and the `latest.json` pointer |
+| `src/` | Astro site, build-time SVG figures, Svelte islands |
+| `scripts/` | Snapshot ingest (Gate 2) and publish-safety checks |
+| `tests/` | Contract, ingest, calculator, freshness and leak tests |
+
+Snapshots are produced by an upstream, operator-attested research workflow and enter
+this repository only through `npm run ingest`, which validates the schema, the
+public-source policy, the reference catalog and a leak lint before writing anything.
+
+## Development
+
+```sh
+npm ci
+npm run verify      # tests + build + dist safety checks
+npm run dev
+```
+
+The site deploys as pure static files to Cloudflare Pages. The build fails if the
+repository or `dist/` contains Pages Functions, `_worker.js`, `_routes.json`, or
+Wrangler bindings.
+
+## Corrections
+
+Open a GitHub Issue on this repository. Please do not include personal data.
+
+## License
+
+- Code: [MIT](LICENSE).
+- Snapshot data under `data/`: [CC BY 4.0](DATA-LICENSE.md), subject to the per-store
+  rules in `contracts/public-sources.v1.json`.
+- Product names and trademarks belong to their owners.
