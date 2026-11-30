@@ -23,7 +23,8 @@ const storeName = (key: string, rows: Insight['rows']) => {
   const r = rows.find((x) => x.obs.store_key === key);
   return r ? (locale === 'en' ? r.store.name_en : r.store.name_ja) : key;
 };
-const money = (k: string, v: number | string) => (typeof v === 'number' && /price|retail|sold|lowest|reference|perGb/i.test(k) ? yen(v) : String(v));
+const money = (k: string, v: number | string) => (typeof v === 'number' && /price|retail|soldMax|soldMedian|lowest|reference|perGb/.test(k) ? yen(v) : String(v));
+const uniqueSkus = (rows: Insight['rows']) => [...new Set(rows.map((r) => r.sku.sku_id))].slice(0, 3);
 const sentence = (i: Insight, tpl: string) => {
   const vars: Record<string, string | number> = { gb: i.gb ?? '' };
   for (const [k, v] of Object.entries(i.values)) vars[k] = money(k, v);
@@ -32,6 +33,10 @@ const sentence = (i: Insight, tpl: string) => {
   if (typeof i.values.basis === 'string') vars.basis = L.basis[i.values.basis as 'sold_median' | 'in_stock'];
   return fill(tpl, vars);
 };
+const pendingOnly = (i: Insight) => i.kind === 'restock_watch' && i.values.count === 0;
+const headOf = (i: Insight) => (pendingOnly(i) ? L.restockPendingHead : L.head[i.kind]);
+const bodyOf = (i: Insight) =>
+  pendingOnly(i) ? L.restockPendingBody : i.kind === 'restock_watch' && i.values.pending === 0 ? L.restockExactOnly : L.body[i.kind];
 const shown = insights.slice(0, limit);
 ---
 <ul class={`grid gap-4 ${compact ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
@@ -48,17 +53,16 @@ const shown = insights.slice(0, limit);
         </svg>
         <div class="min-w-0">
           <p class="text-xs font-semibold" style={`color: ${tone.color}`}>{L.tone[i.tone]}{i.gb !== null && <span class="num"> · {i.gb} GB</span>}</p>
-          <p class="mt-0.5 font-semibold leading-snug">{sentence(i, L.head[i.kind])}</p>
-          {!compact && <p class="mt-1 text-sm leading-relaxed text-[var(--color-ink-soft)]">{sentence(i, L.body[i.kind])}</p>}
+          <p class="mt-0.5 font-semibold leading-snug">{sentence(i, headOf(i))}</p>
+          {!compact && <p class="mt-1 text-sm leading-relaxed text-[var(--color-ink-soft)]">{sentence(i, bodyOf(i))}{i.kind === 'cheapest_per_gb_overall' && Number(i.values.excluded) > 0 ? ` ${sentence(i, L.cheapestExcluded)}` : ''}</p>}
           <p class="mt-2 text-xs text-[var(--color-ink-soft)]">
             {L.evidence}:{' '}
-            {i.rows.length > 0 ? (
-              i.rows.slice(0, 3).map((r, k) => (
-                <>{k > 0 && ' · '}<a href={localePath(locale, `/sku/${r.sku.sku_id.toLowerCase()}/`)} lang="en" class="num">{r.sku.sku_id}</a></>
-              ))
-            ) : i.refs.length ? (
-              <a href={localePath(locale, '/guide/am5-2dimm-vs-4dimm/').replace(/^\/(ja|en)/, '')}>AMD</a>
-            ) : null}
+            {uniqueSkus(i.rows).map((sku, k) => (
+              <>{k > 0 && ' · '}<a href={localePath(locale, `/sku/${sku.toLowerCase()}/`)} lang="en" class="num">{sku}</a></>
+            ))}
+            {i.evidencePath && (
+              <>{uniqueSkus(i.rows).length > 0 && ' · '}<a href={i.evidencePath.startsWith('/guide/') ? i.evidencePath : localePath(locale, i.evidencePath)}>{i.kind === 'retail_above_sold' ? L.soldEvidence : i.kind === 'two_dimm_ceiling' ? 'AMD' : L.watchRestock} →</a></>
+            )}
             {i.gb !== null && i.kind !== 'two_dimm_ceiling' && <> · <a href={localePath(locale, `/market/${i.gb}gb/`)}>{i.gb} GB →</a></>}
           </p>
         </div>

@@ -2,73 +2,113 @@
 
 import { describe, expect, it } from 'vitest';
 import { observationId } from '../src/lib/canonical.ts';
-import { coverage, deriveInsights, restockList } from '../src/lib/insights.ts';
-import { buildView } from '../src/lib/selectors.ts';
+import { cheaperPerGb, coverage, deriveInsights, restockList } from '../src/lib/insights.ts';
+import { buildView, tierSummary } from '../src/lib/selectors.ts';
 import type { Observation, Snapshot } from '../src/lib/types.ts';
 import { contracts, golden } from './helpers.ts';
 
-function withSold(s: Snapshot, prices: number[]): Snapshot {
-  const sold = s.observations[1] as Observation;
-  prices.forEach((p, i) => s.observations.push({ ...sold, observation_id: observationId(`sold-${i}`), offer_key: `f_${String(i).padStart(16, 'e')}`, item_subtotal_minor: p }));
+let seq = 0;
+function add(s: Snapshot, base: number, patch: Partial<Observation>): Snapshot {
+  seq += 1;
+  s.observations.push({ ...(s.observations[base] as Observation), observation_id: observationId(`t-${seq}`), offer_key: `f_${seq.toString(16).padStart(16, '0')}`, ...patch });
   return s;
 }
-
-const kinds = (s: Snapshot) => deriveInsights(buildView(s, null, contracts), contracts, [128, 96, 64]).map((i) => i.kind);
+const withSold = (s: Snapshot, prices: number[]) => (prices.forEach((p) => add(s, 1, { item_subtotal_minor: p })), s);
+const insights = (s: Snapshot, tiers = [128, 96, 64]) => deriveInsights(buildView(s, null, contracts), contracts, tiers);
+const kinds = (s: Snapshot) => insights(s).map((i) => i.kind);
 
 describe('insights', () => {
-  it('names the best in-stock value with its evidence row', () => {
-    const ins = deriveInsights(buildView(golden(), null, contracts), contracts, [128]);
-    const best = ins.find((i) => i.kind === 'best_value_in_stock');
-    expect(best?.values.price).toBe(517800);
-    expect(best?.rows).toHaveLength(1);
+  it('best in-stock value is the same row as the shared tier summary', () => {
+    const s = golden();
+    const v = buildView(s, null, contracts);
+    const best = deriveInsights(v, contracts, [128]).find((i) => i.kind === 'best_value_in_stock');
+    expect(best?.rows[0]).toBe(tierSummary(v, 128).lowestInStock);
   });
 
-  it('flags retail above every confirmed sale only with at least three sales', () => {
+  it('selector parity at a one-yen difference that rounds to the same per-GB value', () => {
+    const s = golden();
+    (s.observations[0] as Observation).item_subtotal_minor = 128003;
+    add(s, 0, { item_subtotal_minor: 128002 });
+    const best = insights(s, [128]).find((i) => i.kind === 'best_value_in_stock');
+    expect(best?.values.price).toBe(128002);
+  });
+
+  it('flags retail above every sale only with three sales, and not when equal to the max', () => {
     expect(kinds(golden())).not.toContain('retail_above_sold');
     expect(kinds(withSold(golden(), [250000, 210000]))).toContain('retail_above_sold');
+    expect(kinds(withSold(golden(), [517800, 210000]))).not.toContain('retail_above_sold');
   });
 
-  it('does not flag when retail is within the sold range', () => {
-    expect(kinds(withSold(golden(), [600000, 210000]))).not.toContain('retail_above_sold');
+  it('sales comparison cites both sides and the sales section', () => {
+    const i = insights(withSold(golden(), [250000, 210000])).find((x) => x.kind === 'retail_above_sold');
+    expect(i?.rows.map((r) => r.sku.sku_id)).toEqual(['CP2K64G56C46U5', 'CT2K64G56C46U5']);
+    expect(i?.evidencePath).toBe('/sold/#sold-128');
   });
 
-  it('lists out-of-stock retail below the reference as a restock watch', () => {
+  it('restock watch counts exact totals only and reports unconfirmed totals separately', () => {
     const s = withSold(golden(), [250000, 260000]);
-    s.observations.push({ ...(s.observations[0] as Observation), observation_id: observationId('oos-cheap'), offer_key: 'f_ffffffffffffffff', availability: 'out_of_stock', item_subtotal_minor: 238800 });
-    const w = deriveInsights(buildView(s, null, contracts), contracts, [128]).find((i) => i.kind === 'restock_watch');
+    add(s, 0, { availability: 'out_of_stock', item_subtotal_minor: 238800 });
+    add(s, 0, { availability: 'out_of_stock', item_subtotal_minor: 200000, shipping_state: 'unknown' });
+    const w = insights(s, [128]).find((i) => i.kind === 'restock_watch');
+    expect(w?.values.count).toBe(1);
+    expect(w?.values.pending).toBe(1);
     expect(w?.values.lowest).toBe(238800);
-    expect(w?.values.basis).toBe('sold_median');
+  });
+
+  it('cross-capacity ranking compares exact in-stock prices only and states the population', () => {
+    const s = golden();
+    add(s, 0, { sku_id: 'CP2K32G56C46U5', item_subtotal_minor: 120000 });
+    add(s, 0, { sku_id: 'CP2K48G56C46U5', item_subtotal_minor: 100000, availability: 'out_of_stock' });
+    add(s, 0, { sku_id: 'CP2K48G56C46U5', item_subtotal_minor: 90000, shipping_state: 'unknown' });
+    const c = insights(s).find((i) => i.kind === 'cheapest_per_gb_overall');
+    expect(c?.values.gb).toBe(64);
+    expect(c?.values.n).toBe(2);
+    expect(c?.values.excluded).toBe(1);
+  });
+
+  it('exact per-GB comparison does not round', () => {
+    const v = buildView(add(golden(), 0, { item_subtotal_minor: 517801 }), null, contracts);
+    const [a, b] = v.rows.filter((r) => r.segment === 'retail_in_stock');
+    expect(cheaperPerGb(a!, b!)).toBe((a!.landedMinor as number) < (b!.landedMinor as number));
+  });
+
+  it('two-DIMM card names its CPU and disappears without a verified reference', () => {
+    const i = insights(golden()).find((x) => x.kind === 'two_dimm_ceiling');
+    expect(i?.values.cpu).toBe('Ryzen 9 9950X');
+    const c = structuredClone(contracts);
+    c.references.references.find((r) => r.ref_id === 'ref_amd_ryzen_9_9950x')!.status = 'pending_verification';
+    expect(deriveInsights(buildView(golden(), null, c), c, [128]).some((x) => x.kind === 'two_dimm_ceiling')).toBe(false);
   });
 
   it('reports unknown costs instead of hiding them', () => {
     expect(kinds(golden())).toContain('unknown_costs');
   });
 
-  it('cites the verified AMD reference for the two-DIMM ceiling', () => {
-    const ins = deriveInsights(buildView(golden(), null, contracts), contracts, [128]).find((i) => i.kind === 'two_dimm_ceiling');
-    expect(ins?.refs).toEqual(['ref_amd_ryzen_9_9950x']);
-  });
-
   it('orders cautions and watches before positives and info', () => {
-    const s = withSold(golden(), [250000, 210000]);
-    const tones = deriveInsights(buildView(s, null, contracts), contracts, [128]).map((i) => i.tone);
+    const tones = insights(withSold(golden(), [250000, 210000]), [128]).map((i) => i.tone);
     expect(tones.indexOf('caution')).toBeLessThan(tones.indexOf('positive'));
   });
 });
 
 describe('watch board', () => {
-  it('builds a SKU x store matrix of latest states', () => {
-    const c = coverage(buildView(golden(), null, contracts));
-    expect(c.cells['CP2K64G56C46U5']?.['ark']?.state).toBe('in_stock');
-    expect(c.cells['CT2K64G56C46U5']?.['mercari']?.state).toBe('sold');
-    expect(c.cells['CP2K64G56C46U5']?.['mercari']?.state).toBe('none');
+  it('each cell takes state, price and date from one latest listing row; sales counted separately', () => {
+    const s = golden();
+    add(s, 0, { availability: 'unknown', item_subtotal_minor: 400000, observed_at: '2026-11-29T15:20:00+09:00', offer_key: 'f_9999999999999999' });
+    const cell = coverage(buildView(s, null, contracts)).cells['CP2K64G56C46U5']?.['ark'];
+    expect(cell?.state).toBe('in_stock');
+    expect(cell?.row?.knownMinor).toBe(517800);
+    const sold = coverage(buildView(golden(), null, contracts)).cells['CT2K64G56C46U5']?.['mercari'];
+    expect(sold?.state).toBe('sold');
+    expect(sold?.soldCount).toBe(1);
   });
 
-  it('restock list contains only out-of-stock retail and never C2C links', () => {
+  it('restock list groups by capacity, ranks exact totals and separates unconfirmed ones', () => {
     const s = golden();
     (s.observations[0] as Observation).availability = 'out_of_stock';
+    add(s, 0, { availability: 'out_of_stock', shipping_state: 'unknown', item_subtotal_minor: 300000 });
     const list = restockList(buildView(s, null, contracts));
     expect(list).toHaveLength(1);
-    expect(list[0]?.url).toBe('https://www.ark-pc.co.jp/i/11650071/');
+    expect(list[0]?.exact.map((x) => x.url)).toEqual(['https://www.ark-pc.co.jp/i/11650071/']);
+    expect(list[0]?.pending).toHaveLength(1);
   });
 });

@@ -9,11 +9,13 @@ lets the reader descend only as far as they need. Every page follows the same la
 | --- | --- | --- | --- |
 | 1 | **Status line** — one generated sentence (observations, stores, in-stock ratio) | Home, top | "Is anything available at all?" |
 | 2 | **Capacity cards** — one per tier, four numbers each | Home | "What does 128 / 96 / 64 GB cost?" |
-| 3 | **One figure** — price per GB across every tier | Home | "How do the tiers and channels compare?" |
-| 4 | **How to read** — three rules (evidence, past tense, unknown ≠ zero) | Home, then `/methodology/` | "Can I trust these numbers?" |
-| 5 | **Tools** — calculator, compatibility, guides, data | Home | "What do I do next?" |
-| 6 | **Tier page** — KPIs, spread gauge, ladder, full table | `/market/<n>gb/` | "Show me every row." |
-| 7 | **SKU dossier** — drawing, spec status, QVL, observations | `/sku/<id>/` | "Is this exact part right for me?" |
+| 3 | **Observations** — evidence cards (caution → watch → value → note), each with its rows | Home (top 6), tier pages (that tier), `/watch/` (all) | "What stands out?" |
+| 4 | **Figures** — price bands by capacity, then every observation per GB | Home | "How do the tiers and channels compare?" |
+| 5 | **How to read** — three rules (evidence, past tense, unknown ≠ zero) | Home, then `/methodology/` | "Can I trust these numbers?" |
+| 6 | **Tools** — watch board, calculator, compatibility, guides, data | Home | "What do I do next?" |
+| 7 | **Tier page** — KPIs, spread gauge, observations, ladder, full table | `/market/<n>gb/` | "Show me every row." |
+| 8 | **SKU dossier** — drawing, spec status, QVL, observations | `/sku/<id>/` | "Is this exact part right for me?" |
+| — | **Watch board** — SKU × store heatmap, restock checklist, Atom feed | `/watch/`, `/feed.xml` | "What should I keep an eye on?" |
 
 Rules that keep the chunks honest:
 
@@ -24,11 +26,16 @@ Rules that keep the chunks honest:
    labelled reference — never as a buyable price.
 3. **Summaries never introduce a fact the tables do not contain.** Every card number is
    produced by `src/lib/selectors.ts`, the same module that fills the tables.
-4. **One figure per question.** The home page has one chart; tier pages add the spread
-   gauge and their own ladder; sold history lives on `/sold/`.
+4. **One figure per question.** The home page answers two: where each capacity sits
+   against its sales range (price bands) and where every observation sits per GB (price
+   ladder). Tier pages add the spread gauge; sold history lives on `/sold/`.
 5. **Past tense everywhere in static HTML.** Freshness badges are a client-side
    enhancement that only ever adds "observed N h ago" within 24 hours.
-6. **Same structure in every locale.** zh-Hant is primary; ja and en mirror every data
+6. **Observations are rules, not opinions.** Each card comes from `src/lib/insights.ts`,
+   cites the rows it rests on, needs a minimum sample (three confirmed sales before
+   comparing retail with sales), and is phrased as an observation about the snapshot,
+   never as personal purchase advice. Private targets or budgets are never published.
+7. **Same structure in every locale.** zh-Hant is primary; ja and en mirror every data
    page. Long-form guides are zh-Hant only for now.
 
 ## Visual grammar

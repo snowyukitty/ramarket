@@ -61,3 +61,9 @@ export function man(locale: Locale, minor: number): string {
 }
 
 export type { DictKey };
+
+/** One price display rule for every surface: currency-aware, never presents a subtotal as a total. */
+export function priceText(row: { obs: { currency: 'JPY' | 'USD' }; landedMinor: number | null; knownMinor: number }): { text: string; exact: boolean } {
+  if (row.obs.currency === 'USD') return { text: usd(row.knownMinor), exact: false };
+  return row.landedMinor !== null ? { text: yen(row.landedMinor), exact: true } : { text: yen(row.knownMinor), exact: false };
+}

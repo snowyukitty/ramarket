@@ -52,7 +52,7 @@ const yn = (v: boolean | null) => (v === null ? L.unknown : v ? L.yes : L.no);
         {TIERS.map((gb, i) => {
           const rows = byTierRows(view.rows, gb).filter((r) => r.segment === 'sold_comp');
           return (
-            <section class="rule-top mt-6 pt-4">
+            <section class="rule-top mt-6 pt-4" id={`sold-${gb}`}>
               <h2 class="text-2xl num">{gb} GB</h2>
               <SoldTimeline rows={rows} locale={locale} figNo={i + 1} />
               {rows.length > 0 && <ObservationTable rows={rows} locale={locale} generatedAt={view.generatedAt} caption={`${L.soldTitle} · ${gb} GB`} />}

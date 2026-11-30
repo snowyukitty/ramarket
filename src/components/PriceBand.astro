@@ -4,6 +4,7 @@
 // secondhand asking prices. Only exact landed prices are plotted.
 import { scaleLinear } from 'd3-scale';
 import { insightLabels } from '../i18n/insights.ts';
+import { fill } from '../i18n/pages.ts';
 import { yen, type Locale } from '../i18n/index.ts';
 import { exactJpy, stat, type MarketView } from '../lib/selectors.ts';
 
@@ -20,16 +21,17 @@ const rowsFor = (gb: number) => {
   const sold = exactJpy(view.rows.filter((r) => r.sku.kit_gb === gb && r.segment === 'sold_comp')).map((r) => perGb(r.landedMinor as number, gb));
   const cur = view.current.filter((r) => r.sku.kit_gb === gb && r.obs.currency === 'JPY');
   const pts = (seg: string) => exactJpy(cur.filter((r) => r.segment === seg)).map((r) => perGb(r.landedMinor as number, gb));
-  return { gb, sold, inStock: pts('retail_in_stock'), oos: pts('retail_out_of_stock'), c2c: pts('c2c_fixed') };
+  const excluded = cur.filter((r) => r.obs.kind === 'listing' && r.landedMinor === null).length;
+  return { gb, sold, inStock: pts('retail_in_stock'), oos: pts('retail_out_of_stock'), c2c: pts('c2c_fixed'), excluded };
 };
-const data = tiers.map(rowsFor).filter((d) => d.sold.length + d.inStock.length + d.oos.length + d.c2c.length > 0);
+const data = tiers.map(rowsFor).filter((d) => d.sold.length + d.inStock.length + d.oos.length + d.c2c.length + d.excluded > 0);
 const all = data.flatMap((d) => [...d.sold, ...d.inStock, ...d.oos, ...d.c2c]);
 const W = 900;
-const LW = 90;
+const LW = 170;
 const RH = 56;
 const TOP = 10;
 const H = TOP + data.length * RH + 40;
-const x = scaleLinear().domain([Math.min(...all) * 0.9, Math.max(...all) * 1.05]).range([LW + 10, W - 20]).nice();
+const x = scaleLinear().domain(all.length ? [Math.min(...all) * 0.9, Math.max(...all) * 1.05] : [0, 1]).range([LW + 10, W - 20]).nice();
 ---
 {data.length > 0 && (
   <figure class="my-6">
@@ -51,7 +53,8 @@ const x = scaleLinear().domain([Math.min(...all) * 0.9, Math.max(...all) * 1.05]
         const s = stat(d.sold.map((v) => Math.round(v * 100)));
         return (
           <g>
-            <text x={LW} y={cy + 5} text-anchor="end" font-size="16" fill="#1B1F24" font-family="IBM Plex Mono, monospace">{d.gb} GB</text>
+            <text x={LW} y={cy + (d.excluded ? 0 : 5)} text-anchor="end" font-size="16" fill="#1B1F24" font-family="IBM Plex Mono, monospace">{d.gb} GB</text>
+            {d.excluded > 0 && <text x={LW} y={cy + 16} text-anchor="end" font-size="10" fill="#5B6770">{fill(L.bandExcluded, { n: d.excluded })}</text>}
             <line x1={LW + 10} x2={W - 20} y1={cy} y2={cy} stroke="#E4DFD4" />
             {s.n > 0 && (
               <g>
