@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+@import '@fontsource/noto-serif-tc/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@theme {
+  --color-paper: #f7f5f0;
+  --color-paper-deep: #efebe2;
+  --color-ink: #1b1f24;
+  --color-ink-soft: #4a5058;
+  --color-rule: #c9c3b6;
+  --color-indigo: #2f4b7c;
+  --color-vermilion: #c8553d;
+  --color-ochre: #b8860b;
+  --color-slate: #5b6770;
+  --color-fresh: #2f4b7c;
+
+  --font-serif: 'Noto Serif TC', 'Noto Serif JP', 'Songti TC', serif;
+  --font-sans: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Hiragino Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  :lang(ja) {
+    font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', var(--font-sans);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  a {
+    color: var(--color-indigo);
+    text-underline-offset: 0.18em;
+  }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--color-vermilion);
+    outline-offset: 2px;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .rule-top { border-top: 1px solid var(--color-ink); }
+  .hairline { border-color: var(--color-rule); }
+  .figure-label {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .kicker {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+
+  /* Freshness states: the no-JS default is the neutral past-tense label. */
+  .obs-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    padding: 0.05em 0.6em;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    color: var(--color-ink-soft);
+    background: var(--color-paper);
+  }
+  .obs-badge[data-state='fresh'] {
+    border-color: var(--color-fresh);
+    color: var(--color-fresh);
+    background: #e8edf5;
+  }
+  .obs-badge[data-state='expired'] {
+    border-style: dashed;
+    color: var(--color-slate);
+  }
+  .obs-badge .live { display: none; }
+  .obs-badge[data-state='fresh'] .live,
+  .obs-badge[data-state='expired'] .live { display: inline; }
+  .obs-badge[data-state='fresh'] .static,
+  .obs-badge[data-state='expired'] .static { display: none; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .data-table th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+    border-bottom: 1px solid var(--color-ink);
+    padding: 0.5rem 0.5rem;
+    white-space: nowrap;
+  }
+  .data-table td { border-bottom: 1px solid var(--color-rule); padding: 0.55rem 0.5rem; vertical-align: top; }
+  .data-table td.r, .data-table th.r { text-align: right; }
+
+  /* Phones: each observation becomes a labelled card; nothing scrolls sideways. */
+  @media (max-width: 639px) {
+    .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+    .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .data-table tr { border-bottom: 1px solid var(--color-ink); padding: 0.6rem 0; }
+    .data-table td { border: 0; padding: 0.2rem 0 0.2rem 6.5em; position: relative; }
+    .data-table td:first-child { padding-left: 0; font-size: 1rem; }
+    .data-table td.r { text-align: left; }
+    .data-table td[data-label]::before {
+      content: attr(data-label);
+      position: absolute;
+      left: 0;
+      top: 0.35rem;
+      width: 6em;
+      color: var(--color-ink-soft);
+      font-size: 0.72rem;
+      font-family: var(--font-sans);
+    }
+    .data-table caption { display: block; width: 100%; }
+    .data-table .obs-badge { white-space: normal; border-radius: 0.5rem; }
+  }
+}

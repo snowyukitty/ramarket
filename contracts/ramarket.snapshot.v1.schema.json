@@ -1,0 +1,732 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ramarket.pages.dev/contracts/ramarket.snapshot.v1.schema.json",
+  "title": "ramarket snapshot v1",
+  "description": "One immutable, sanitized snapshot of dated RAM market observations. Contains no free text and no URLs: every label is an enum code translated by the site, every link is rebuilt from contracts/public-sources.v1.json route templates, and every SKU, board and reference id must exist in contracts/catalog.v1.json or contracts/references.v1.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset",
+    "generated_at",
+    "capture_method",
+    "observations",
+    "retractions",
+    "fx",
+    "exclusions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ramarket.snapshot.v1"
+    },
+    "dataset": {
+      "description": "`fixture` snapshots are test data. The site shows a fixture banner and Gate 2 refuses to publish them to the production data directory.",
+      "enum": [
+        "production",
+        "fixture"
+      ]
+    },
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "capture_method": {
+      "description": "Every row was transcribed by a human operator from a page they opened. API payloads, fixtures and automated browser captures are excluded before export.",
+      "const": "operator_manual"
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      },
+      "description": "Historical-retention rows: the full cumulative event history (events are immutable; corrections are a retraction plus a new event). Point-in-time-retention rows: a replacement set describing only the current capture, at most one per offer. No lifetime item cap; ingest bounds input size instead."
+    },
+    "retractions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/retraction"
+      }
+    },
+    "fx": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/fx_rate"
+      }
+    },
+    "exclusions": {
+      "description": "How many candidate rows Gate 1 dropped, by rule. Counts only; never row content.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_grade",
+        "source_policy",
+        "retrieval_method",
+        "catalog",
+        "form_factor"
+      ],
+      "properties": {
+        "evidence_grade": {
+          "$ref": "#/$defs/count"
+        },
+        "source_policy": {
+          "$ref": "#/$defs/count"
+        },
+        "retrieval_method": {
+          "$ref": "#/$defs/count"
+        },
+        "catalog": {
+          "$ref": "#/$defs/count"
+        },
+        "form_factor": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "timestamp": {
+      "description": "RFC 3339 date-time with an explicit offset (Z or ±hh:mm). Timezone-naive values are rejected.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "observation_id": {
+      "description": "o_ + first 20 hex chars of sha256(\"ramarket.snapshot.v1\\n\" + private event key). Stable across re-exports; reveals nothing about the private manifest.",
+      "type": "string",
+      "pattern": "^o_[0-9a-f]{20}$"
+    },
+    "minor_amount": {
+      "description": "Positive integer in the currency's minor unit: JPY in yen, USD in cents.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000000
+    },
+    "sku_id": {
+      "description": "Manufacturer part number as listed in contracts/catalog.v1.json.",
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9.-]{3,39}$"
+    },
+    "ref_id": {
+      "type": "string",
+      "pattern": "^ref_[a-z0-9_]{3,60}$"
+    },
+    "store_key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$"
+    },
+    "item_id": {
+      "description": "Store item identifier. Further constrained per store by item_id_pattern in contracts/public-sources.v1.json.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{3,40}$"
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id",
+        "offer_key",
+        "kind",
+        "store_key",
+        "sku_id",
+        "condition",
+        "listing_type",
+        "price_basis",
+        "availability",
+        "preorder",
+        "evidence_grade",
+        "observed_at",
+        "sale_confirmed",
+        "ended_at",
+        "ended_at_precision",
+        "currency",
+        "item_subtotal_minor",
+        "tax_included",
+        "shipping_state",
+        "shipping_minor",
+        "shipping_scope",
+        "mandatory_fee_state",
+        "mandatory_fee_minor",
+        "listed_module_count",
+        "purchase_qty",
+        "pack_normalisation",
+        "form_factor_verified",
+        "conditional_benefits",
+        "outbound",
+        "fx_ref",
+        "caveats"
+      ],
+      "properties": {
+        "observation_id": {
+          "$ref": "#/$defs/observation_id"
+        },
+        "offer_key": {
+          "$ref": "#/$defs/offer_key"
+        },
+        "kind": {
+          "enum": [
+            "listing",
+            "sold_comp"
+          ]
+        },
+        "store_key": {
+          "$ref": "#/$defs/store_key"
+        },
+        "sku_id": {
+          "$ref": "#/$defs/sku_id"
+        },
+        "condition": {
+          "enum": [
+            "new",
+            "like_new",
+            "good",
+            "fair",
+            "poor",
+            "for_parts",
+            "unknown"
+          ]
+        },
+        "listing_type": {
+          "enum": [
+            "fixed_price",
+            "auction"
+          ]
+        },
+        "price_basis": {
+          "description": "asking = fixed price on offer; current_bid = live auction bid (never a fixed-price median input); final_sale = confirmed completed sale price.",
+          "enum": [
+            "asking",
+            "current_bid",
+            "final_sale"
+          ]
+        },
+        "availability": {
+          "enum": [
+            "in_stock",
+            "out_of_stock",
+            "ended",
+            "unknown"
+          ]
+        },
+        "preorder": {
+          "type": "boolean"
+        },
+        "evidence_grade": {
+          "enum": [
+            "page_verified",
+            "search_verified",
+            "import_only",
+            "snippet_only"
+          ]
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "sale_confirmed": {
+          "type": "boolean"
+        },
+        "ended_at": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Actual end time of the listing or sale (never a scheduled end). Null unless availability is ended."
+        },
+        "ended_at_precision": {
+          "enum": [
+            "exact",
+            "day",
+            "unknown"
+          ]
+        },
+        "currency": {
+          "enum": [
+            "JPY",
+            "USD"
+          ]
+        },
+        "item_subtotal_minor": {
+          "$ref": "#/$defs/minor_amount"
+        },
+        "tax_included": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "shipping_state": {
+          "enum": [
+            "included",
+            "known_extra",
+            "unknown"
+          ]
+        },
+        "shipping_minor": {
+          "description": "Positive extra shipping charge; null unless shipping_state is known_extra. Confirmed free shipping is shipping_state included.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/minor_amount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shipping_scope": {
+          "enum": [
+            "per_order",
+            "per_item",
+            null
+          ]
+        },
+        "mandatory_fee_state": {
+          "enum": [
+            "none",
+            "known_extra",
+            "unknown"
+          ]
+        },
+        "mandatory_fee_minor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/minor_amount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "listed_module_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "purchase_qty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "pack_normalisation": {
+          "description": "derived_from_single: the listing sells one module of a multi-module kit SKU; purchase_qty modules are needed to reach the kit.",
+          "enum": [
+            "none",
+            "derived_from_single"
+          ]
+        },
+        "form_factor_verified": {
+          "type": "boolean"
+        },
+        "conditional_benefits": {
+          "description": "Points or coupons shown on the page. Displayed separately; never subtracted from cash cost.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "unit",
+              "amount"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "points",
+                  "coupon"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "JPY",
+                  "points"
+                ]
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000000
+              }
+            }
+          }
+        },
+        "outbound": {
+          "description": "Item id for the store's approved route template, or null when the store has no outbound links (all C2C stores by default).",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "item_id"
+              ],
+              "properties": {
+                "item_id": {
+                  "$ref": "#/$defs/item_id"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fx_ref": {
+          "description": "For USD rows: the fx_id of an entry in the snapshot's fx array. Null for JPY rows.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/fx_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caveats": {
+          "type": "array",
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "bundle_with_other_items",
+              "coupon_unverified_at_checkout",
+              "points_campaign_limited",
+              "marketplace_third_party_seller",
+              "module_revision_unverified",
+              "opened_box",
+              "price_excludes_import_fees",
+              "ships_from_overseas",
+              "single_module_of_kit",
+              "warranty_none",
+              "warranty_store_only"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "shipping_state": {
+                "const": "known_extra"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "shipping_minor": {
+                "$ref": "#/$defs/minor_amount"
+              },
+              "shipping_scope": {
+                "enum": [
+                  "per_order",
+                  "per_item"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "shipping_minor": {
+                "type": "null"
+              },
+              "shipping_scope": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mandatory_fee_state": {
+                "const": "known_extra"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "mandatory_fee_minor": {
+                "$ref": "#/$defs/minor_amount"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "mandatory_fee_minor": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "sold_comp"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sale_confirmed": {
+                "const": true
+              },
+              "price_basis": {
+                "const": "final_sale"
+              },
+              "availability": {
+                "const": "ended"
+              },
+              "preorder": {
+                "const": false
+              },
+              "pack_normalisation": {
+                "const": "none"
+              },
+              "purchase_qty": {
+                "const": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sale_confirmed": {
+                "const": false
+              },
+              "price_basis": {
+                "enum": [
+                  "asking",
+                  "current_bid"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "price_basis": {
+                "const": "current_bid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "listing_type": {
+                "const": "auction"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ended_at_precision": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ended_at": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ended_at": {
+                "$ref": "#/$defs/timestamp"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "currency": {
+                "const": "USD"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fx_ref": {
+                "type": "string"
+              },
+              "tax_included": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "fx_ref": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "pack_normalisation": {
+                "const": "none"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "purchase_qty": {
+                "const": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "purchase_qty": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "listed_module_count": {
+                "const": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "listing_type": {
+                "const": "auction"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "price_basis": {
+                "enum": [
+                  "current_bid",
+                  "final_sale"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "price_basis": {
+                "enum": [
+                  "asking",
+                  "final_sale"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "enum": [
+                  "in_stock",
+                  "out_of_stock",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ended_at": {
+                "type": "null"
+              },
+              "ended_at_precision": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "retraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id",
+        "reason",
+        "retracted_at"
+      ],
+      "properties": {
+        "observation_id": {
+          "$ref": "#/$defs/observation_id"
+        },
+        "reason": {
+          "enum": [
+            "wrong_sku",
+            "wrong_price",
+            "wrong_form_factor",
+            "not_actually_sold",
+            "duplicate",
+            "source_policy_change"
+          ]
+        },
+        "retracted_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "fx_rate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fx_id",
+        "base",
+        "quote",
+        "rate_milli",
+        "as_of_date",
+        "ref_id"
+      ],
+      "properties": {
+        "fx_id": {
+          "$ref": "#/$defs/fx_id"
+        },
+        "base": {
+          "const": "USD"
+        },
+        "quote": {
+          "const": "JPY"
+        },
+        "rate_milli": {
+          "description": "JPY per 1 USD, times 1000 (150.000 JPY/USD = 150000).",
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1000000
+        },
+        "as_of_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "ref_id": {
+          "$ref": "#/$defs/ref_id"
+        }
+      }
+    },
+    "offer_key": {
+      "description": "f_ + first 16 hex chars of sha256(\"ramarket.offer.v1\n\" + private offer key). Groups repeated observations of the same offer so current views use only its latest observation. Every sold comp is its own offer.",
+      "type": "string",
+      "pattern": "^f_[0-9a-f]{16}$"
+    },
+    "fx_id": {
+      "description": "Derived from the rate date: fx_usdjpy_YYYYMMDD. Never a producer-chosen label.",
+      "type": "string",
+      "pattern": "^fx_usdjpy_[0-9]{8}$"
+    }
+  }
+}

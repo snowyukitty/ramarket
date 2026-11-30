@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import EvidenceScale from './EvidenceScale.astro';
+import { t, type Locale } from '../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+
+interface Section {
+  h: string;
+  p: string[];
+}
+
+const zh: Section[] = [
+  {
+    h: '我們怎麼觀測',
+    p: [
+      '每一筆價格都是由人親自打開賣場頁面、讀完型號、價格、狀態與購買方式之後登錄的。我們不爬網站、不呼叫平台 API、不自動登入，也不保存任何頁面原始碼或商家圖片。',
+      '登錄資料先經過私有端的白名單轉換，再經過本站公開的 JSON Schema、通路政策表、型號目錄與洩漏檢查兩道關卡，才會寫進不可覆寫的快照檔。',
+    ],
+  },
+  {
+    h: '證據等級',
+    p: [
+      '證據等級只回答「我們是怎麼看到的」，不代表商品好壞，也不代表現在還買得到。等級由觀測者標記，系統不會自動升級。讀取不完整或來源不明的紀錄不會公開，只會計入排除筆數。',
+    ],
+  },
+  {
+    h: '庫存與時間',
+    p: [
+      '頁面上的庫存一律是過去式：「觀測時有貨」「觀測時缺貨」「已成交」。在沒有 JavaScript 的情況下，頁面只顯示觀測當下的日本時間。',
+      '若瀏覽器時間顯示觀測未滿 24 小時，且該筆是證據足夠、規格已確認的固定價格有貨商品，才會加上「幾小時前觀測」的標記；滿 24 小時立即改成灰色的過期提示。若瀏覽器時間早於觀測時間，我們不相信這個時鐘，只顯示絕對時間。',
+    ],
+  },
+  {
+    h: '價格怎麼算',
+    p: [
+      '金額以最小貨幣單位的整數保存（日圓以圓、美元以分）。運費分成「含運」「另計且金額已知」「未知」三種互斥狀態；未知的運費、稅費或手續費絕不當成零，該筆只顯示已知金額並標示「運費／稅費待確認」，也不參與精確排名與統計。',
+      '點數與優惠券另行顯示，永遠不從現金成本中扣除。單條販售的模組以兩條換算成套組價格時會清楚標示，運費依「每筆訂單」或「每件」分別計算。美國價格只以美元呈現，並附註當日參考匯率換算，不代表日本到手價。',
+    ],
+  },
+  {
+    h: '成交價與拍賣',
+    p: [
+      '只有確認成交且知道最終價格的紀錄才算「已成交」；單純「已結束」不等於賣出。拍賣的目前出價不會混入固定價格的中位數。同一個商品被重複觀測時，目前狀態只採用它最新的一筆，歷史紀錄則全部保留。',
+    ],
+  },
+  {
+    h: '單次參考的通路',
+    p: [
+      'Amazon.co.jp、Yahoo!ショッピング與美國通路的價格只作為單次參考：每個商品只保留最新一筆，不進入歷史走勢圖，也不提供下載。',
+    ],
+  },
+  {
+    h: '撤回與更正',
+    p: [
+      '已發布的觀測不會被改寫。發現錯誤時，我們會加上一筆撤回紀錄（例如型號錯誤、並未成交），並在需要時新增更正後的觀測。被撤回的資料會同時從表格、圖表、時間軸與統計中消失。',
+    ],
+  },
+  {
+    h: '我們不做的事',
+    p: [
+      '本站不放聯盟連結、不追蹤訪客、不使用商家圖片，也不提供購買建議。所有圖表都在建置時由資料直接繪製成 SVG。若發現錯誤，請到 GitHub Issues 回報，請勿附上個人資料。',
+    ],
+  },
+];
+
+const ja: Section[] = [
+  { h: '観測方法', p: ['販売ページを人が開いて型番・価格・状態を確認し、手動で登録しています。スクレイピング、API、自動ログイン、販売店画像は使いません。'] },
+  { h: '在庫と時間', p: ['在庫表示はすべて過去形です。観測から 24 時間を過ぎると、リアルタイム在庫ではない旨をグレー表示で示します。'] },
+  { h: '価格', p: ['不明な送料・税・手数料はゼロとして扱わず、精密な順位や統計から除外します。ポイントやクーポンは現金コストから差し引きません。'] },
+  { h: '成約とオークション', p: ['成約が確認できた記録だけを「成約済み」とし、オークションの現在価格は固定価格の中央値に含めません。'] },
+  { h: '単発参考', p: ['Amazon.co.jp、Yahoo!ショッピング、米国の販売店は単発の参考価格として扱い、履歴グラフやダウンロードには含めません。'] },
+];
+
+const en: Section[] = [
+  { h: 'How we observe', p: ['A person opens each store page, reads the part number, price, status and purchase path, and records it by hand. No scraping, no platform APIs, no automated logins, no merchant images.'] },
+  { h: 'Stock and time', p: ['Availability is always past tense. After 24 hours a row switches to a grey notice that it is not live stock.'] },
+  { h: 'Prices', p: ['Unknown shipping, tax or fees are never counted as zero; such rows are excluded from exact rankings and statistics. Points and coupons are never subtracted from cash cost.'] },
+  { h: 'Sales and auctions', p: ['Only confirmed sales with a known final price count as sold. Live auction bids never enter fixed-price medians.'] },
+  { h: 'One-off references', p: ['Amazon.co.jp, Yahoo! Shopping and US stores are one-off references: no history charts, no downloads.'] },
+];
+
+const sections = locale === 'zh-Hant' ? zh : locale === 'ja' ? ja : en;
+---
+<Base locale={locale} path="/methodology/" title={t(locale, 'method.title')}>
+  <article class="mx-auto max-w-3xl py-8">
+    <h1 class="text-3xl">{t(locale, 'method.title')}</h1>
+    {sections.map((s, i) => (
+      <section class="rule-top mt-8 pt-4">
+        <h2 class="text-xl"><span class="num mr-2 text-[var(--color-ink-soft)]">{String(i + 1).padStart(2, '0')}</span>{s.h}</h2>
+        {s.p.map((p) => <p class="mt-3 leading-relaxed">{p}</p>)}
+        {i === 1 && locale === 'zh-Hant' && <EvidenceScale locale={locale} />}
+      </section>
+    ))}
+    {locale !== 'zh-Hant' && <EvidenceScale locale={locale} />}
+  </article>
+</Base>

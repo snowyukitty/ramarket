@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import { HREFLANG, LOCALE_LABEL, LOCALES, formatJst, localePath, t, type Locale } from '../i18n/index.ts';
+import { siteData } from '../data/site.ts';
+
+interface Props {
+  locale: Locale;
+  /** Path without locale prefix, e.g. "/" or "/methodology/" */
+  path: string;
+  title?: string;
+  description?: string;
+  /** Locales this page exists in (default: all). */
+  alternates?: Locale[];
+}
+const { locale, path, title, description, alternates = LOCALES } = Astro.props;
+const data = siteData();
+const pageTitle = title ? `${title} — ${t(locale, 'site.name')}` : `${t(locale, 'site.name')} — ${t(locale, 'site.tagline')}`;
+const desc = description ?? t(locale, 'site.description');
+const canonical = new URL(localePath(locale, path), Astro.site).href;
+const nav: Array<[string, Parameters<typeof t>[1]]> = [
+  ['/', 'nav.market'],
+  ['/methodology/', 'nav.methodology'],
+];
+const htmlLang = locale === 'zh-Hant' ? 'zh-Hant' : locale;
+---
+<!doctype html>
+<html
+  lang={htmlLang}
+  data-fresh-badge={t(locale, 'fresh.badge')}
+  data-fresh-expired={t(locale, 'fresh.expired')}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((l) => <link rel="alternate" hreflang={HREFLANG[l]} href={new URL(localePath(l, path), Astro.site).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(path, Astro.site).href} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {data.view.dataset === 'fixture' && <meta name="robots" content="noindex" />}
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:bg-[var(--color-paper)] focus:px-3 focus:py-2">{t(locale, 'nav.skip')}</a>
+    {data.view.dataset === 'fixture' && (
+      <div role="note" class="bg-[var(--color-ochre)] px-4 py-2 text-center text-sm text-white">{t(locale, 'fixture.banner')}</div>
+    )}
+    <header class="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[var(--color-ink)] pb-3">
+        <a href={localePath(locale, '/')} class="no-underline text-[var(--color-ink)]">
+          <span class="block font-[var(--font-serif)] text-3xl font-semibold tracking-wide sm:text-4xl" lang="en">ramarket</span>
+          <span class="kicker block">{t(locale, 'site.tagline')}</span>
+        </a>
+        <nav aria-label={t(locale, 'nav.language')} class="flex gap-3 text-sm">
+          {LOCALES.filter((l) => alternates.includes(l)).map((l) =>
+            l === locale ? (
+              <span aria-current="true" class="font-semibold" lang={HREFLANG[l]}>{LOCALE_LABEL[l]}</span>
+            ) : (
+              <a href={localePath(l, path)} hreflang={HREFLANG[l]} lang={HREFLANG[l]}>{LOCALE_LABEL[l]}</a>
+            ),
+          )}
+        </nav>
+      </div>
+      <nav aria-label="primary" class="flex flex-wrap gap-x-5 gap-y-1 border-b hairline py-2 text-sm">
+        {nav.map(([p, key]) => (
+          <a href={localePath(locale, p)} aria-current={p === path ? 'page' : undefined} class={p === path ? 'font-semibold text-[var(--color-ink)] no-underline' : 'no-underline'}>
+            {t(locale, key)}
+          </a>
+        ))}
+      </nav>
+    </header>
+    <main id="main" class="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <slot />
+    </main>
+    <footer class="mx-auto max-w-6xl border-t hairline px-4 py-8 text-xs text-[var(--color-ink-soft)] sm:px-6">
+      <p class="mb-2">{t(locale, 'snapshot.disclaimer')}</p>
+      <p class="num">
+        {t(locale, 'snapshot.generated')}: <time datetime={data.view.generatedAt}>{formatJst(data.view.generatedAt, locale)}</time> · {data.snapshotId}
+      </p>
+      <p class="mt-2">{t(locale, 'footer.license')} · {t(locale, 'footer.no_affiliate')}</p>
+      <p class="mt-1">{t(locale, 'footer.corrections')}: <a href="https://github.com/snowyukitty/ramarket/issues" rel="noopener noreferrer">github.com/snowyukitty/ramarket/issues</a></p>
+    </footer>
+    <script src="../scripts/freshness.ts"></script>
+  </body>
+</html>

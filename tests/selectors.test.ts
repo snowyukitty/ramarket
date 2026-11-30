@@ -1,0 +1,67 @@
+// CURRENT-KPI and BUYABLE-ELIGIBILITY: one predicate, latest state per offer.
+
+import { describe, expect, it } from 'vitest';
+import { observationId } from '../src/lib/canonical.ts';
+import { classify } from '../src/lib/freshness.ts';
+import { buildView, kpis } from '../src/lib/selectors.ts';
+import type { Observation } from '../src/lib/types.ts';
+import { contracts, golden } from './helpers.ts';
+
+describe('current KPIs use only the latest observation of each offer', () => {
+  it('an offer that later went out of stock no longer wins the in-stock minimum', () => {
+    const s = golden();
+    const first = s.observations[0];
+    s.observations.push({ ...first, observation_id: observationId('later-oos'), observed_at: '2026-11-29T15:55:00+09:00', availability: 'out_of_stock' });
+    const v = buildView(s, null, contracts);
+    expect(kpis(v, 128).lowestRetailInStock).toBeNull();
+    expect(v.rows).toHaveLength(4); // history keeps both events
+  });
+
+  it('a repeated observation of one offer votes once, with its latest price', () => {
+    const s = golden();
+    const first = s.observations[0];
+    s.observations.push({ ...first, observation_id: observationId('repeat'), observed_at: '2026-11-29T15:50:00+09:00', item_subtotal_minor: 499800 });
+    const k = kpis(buildView(s, null, contracts), 128);
+    expect(k.retailInStock.n).toBe(1);
+    expect(k.lowestRetailInStock?.landedMinor).toBe(499800);
+  });
+});
+
+describe('badge and KPI agree for every eligibility case', () => {
+  const cases: Array<[string, Partial<Observation>, boolean]> = [
+    ['in-stock page-verified retail', {}, true],
+    ['snippet_only', { evidence_grade: 'snippet_only' }, false],
+    ['form factor unverified', { form_factor_verified: false }, false],
+    ['preorder', { preorder: true }, false],
+    ['out of stock', { availability: 'out_of_stock' }, false],
+    ['unknown availability', { availability: 'unknown' }, false],
+  ];
+  for (const [label, patch, buyable] of cases) {
+    it(label, () => {
+      const s = golden();
+      Object.assign(s.observations[0], patch);
+      const v = buildView(s, null, contracts);
+      const row = v.rows.find((r) => r.obs.observation_id === s.observations[0].observation_id)!;
+      const inKpi = kpis(v, 128).retailInStock.n === 1;
+      const badge = classify({ ...row.obs, generated_at: s.generated_at }, Date.parse('2026-11-29T07:30:00Z'));
+      expect(inKpi).toBe(buyable);
+      expect(badge === 'fresh').toBe(buyable);
+    });
+  }
+
+  it('C2C rows with unknown or out-of-stock availability never enter the asking median', () => {
+    // Control: exact landed cost and in stock -> exactly one asking price.
+    const control = golden();
+    Object.assign(control.observations[2], { shipping_state: 'included' });
+    const cv = buildView(control, null, contracts);
+    expect(kpis(cv, 128).c2cAsking.n).toBe(1);
+    expect(cv.rows.find((r) => r.obs.store_key === 'yahoo_flea_market')?.segment).toBe('c2c_fixed');
+    for (const availability of ['unknown', 'out_of_stock'] as const) {
+      const s = golden();
+      Object.assign(s.observations[2], { shipping_state: 'included', availability });
+      const v = buildView(s, null, contracts);
+      expect(v.rows.find((r) => r.obs.store_key === 'yahoo_flea_market')?.segment).not.toBe('c2c_fixed');
+      expect(kpis(v, 128).c2cAsking.n).toBe(0);
+    }
+  });
+});

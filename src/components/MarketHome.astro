@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import ObservationTable from './ObservationTable.astro';
+import PriceLadder from './PriceLadder.astro';
+import SpreadGauge from './SpreadGauge.astro';
+import { TIERS, siteData } from '../data/site.ts';
+import { formatDateJst, formatJst, man, t, yen, type Locale } from '../i18n/index.ts';
+import { byTierRows, kpis, spreadBp } from '../lib/selectors.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const data = siteData();
+const { view } = data;
+const asOf = formatDateJst(view.generatedAt);
+const tiers = TIERS.filter((g) => view.rows.some((r) => r.sku.kit_gb === g));
+let fig = 0;
+---
+<Base locale={locale} path="/">
+  <section class="grid gap-8 py-8 md:grid-cols-[1.4fr_1fr] md:items-end">
+    <div>
+      <p class="kicker mb-2 num">{t(locale, 'snapshot.generated')} · <time datetime={view.generatedAt}>{formatJst(view.generatedAt, locale)}</time></p>
+      <h1 class="text-3xl leading-tight sm:text-4xl">{t(locale, 'home.title')}</h1>
+      <p class="mt-4 max-w-2xl leading-relaxed text-[var(--color-ink-soft)]">{t(locale, 'home.lede')}</p>
+    </div>
+    <dl class="grid grid-cols-3 gap-3 text-center text-sm">
+      <div class="border-t-2 border-[var(--color-ink)] pt-2"><dt class="kicker">{t(locale, 'snapshot.observations')}</dt><dd class="num text-2xl">{data.observationCount}</dd></div>
+      <div class="border-t-2 border-[var(--color-ink)] pt-2"><dt class="kicker">{t(locale, 'home.tier')}</dt><dd class="num text-2xl">{tiers.length}</dd></div>
+      <div class="border-t-2 border-[var(--color-ink)] pt-2"><dt class="kicker">{t(locale, 'snapshot.retracted')}</dt><dd class="num text-2xl">{view.retractedCount}</dd></div>
+    </dl>
+  </section>
+
+  {tiers.map((gb) => {
+    const tierRows = byTierRows(view.rows, gb);
+    const k = kpis(view, gb);
+    const spread = spreadBp(view, gb);
+    const ladderNo = ++fig;
+    const gaugeNo = ++fig;
+    return (
+      <section class="rule-top mt-6 pt-6" aria-labelledby={`tier-${gb}`}>
+        <h2 id={`tier-${gb}`} class="text-2xl"><span class="num">{gb} GB</span> <span class="text-base text-[var(--color-ink-soft)]">DDR5 UDIMM</span></h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <div class="border hairline p-4">
+            <p class="kicker">{t(locale, 'home.kpi.lowest_retail')}</p>
+            {k.lowestRetailInStock ? (
+              <>
+                <p class="num mt-1 text-2xl">{yen(k.lowestRetailInStock.landedMinor as number)}</p>
+                <p class="text-xs text-[var(--color-ink-soft)]">{man(locale, k.lowestRetailInStock.landedMinor as number)} <span lang="en">{k.lowestRetailInStock.sku.sku_id}</span></p>
+              </>
+            ) : (
+              <p class="mt-1 text-[var(--color-slate)]">{t(locale, 'home.kpi.none')}</p>
+            )}
+            <p class="num mt-1 text-xs text-[var(--color-ink-soft)]">{t(locale, 'home.kpi.n', { n: k.retailInStock.n })}</p>
+          </div>
+          <div class="border hairline p-4">
+            <p class="kicker">{t(locale, 'home.kpi.sold_median')}</p>
+            {k.sold.median !== null ? (
+              <>
+                <p class="num mt-1 text-2xl">{yen(k.sold.median)}</p>
+                <p class="text-xs text-[var(--color-ink-soft)]">{man(locale, k.sold.median)}</p>
+              </>
+            ) : (
+              <p class="mt-1 text-[var(--color-slate)]">{t(locale, 'home.kpi.none')}</p>
+            )}
+            <p class="num mt-1 text-xs text-[var(--color-ink-soft)]">{t(locale, 'home.kpi.n', { n: k.sold.n })}</p>
+          </div>
+          <SpreadGauge spreadBp={spread} locale={locale} figNo={gaugeNo} nSold={k.sold.n} nRetail={k.retailInStock.n} />
+        </div>
+        <PriceLadder rows={tierRows} locale={locale} figNo={ladderNo} snapshotId={data.snapshotId} asOf={asOf} />
+        <ObservationTable rows={tierRows} locale={locale} generatedAt={view.generatedAt} caption={`${t(locale, 'home.table.title')} · ${gb} GB`} />
+      </section>
+    );
+  })}
+</Base>

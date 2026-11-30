@@ -1,0 +1,138 @@
+---
+// 圖 1 Price Ladder — build-time SVG beeswarm of yen/GB by segment.
+// Shape = evidence grade, hollow = out of stock / ended / sold, dashed = landed price unknown.
+import { scaleLinear } from 'd3-scale';
+import { t, yen, type Locale } from '../i18n/index.ts';
+import type { Row, Segment } from '../lib/selectors.ts';
+
+interface Props {
+  rows: Row[];
+  locale: Locale;
+  figNo: number;
+  snapshotId: string;
+  asOf: string;
+}
+const { rows, locale, figNo, snapshotId, asOf } = Astro.props;
+
+const LANES: Segment[] = ['retail_in_stock', 'retail_out_of_stock', 'c2c_fixed', 'auction_bid', 'sold_comp', 'us_benchmark'];
+const jpy = rows.filter((r) => r.obs.currency === 'JPY' && LANES.includes(r.segment));
+const lanes = LANES.filter((l) => jpy.some((r) => r.segment === l));
+
+// Two build-time layouts: a wide one (labels left of lanes) and a compact one
+// drawn at phone width (labels above lanes), so text is never scaled below ~11px.
+const R = 6.5;
+interface Mark { row: Row; cx: number; cy: number }
+interface Layout {
+  W: number; H: number; TOP: number; AXIS_H: number; LANE_H: number; LABEL_W: number; compact: boolean;
+  x: (v: number) => number; ticks: number[]; marks: Mark[]; laneY: (li: number) => number;
+}
+const values = jpy.map((r) => r.perGbHundredths / 100);
+const lo = values.length ? Math.min(...values) : 0;
+const hi = values.length ? Math.max(...values) : 1;
+const pad = Math.max((hi - lo) * 0.08, 50);
+
+function layout(W: number, compact: boolean): Layout {
+  const LABEL_W = compact ? 0 : 176;
+  const LANE_H = compact ? 58 : 50;
+  const TOP = compact ? 8 : 16;
+  const AXIS_H = 44;
+  const H = TOP + Math.max(lanes.length, 1) * LANE_H + AXIS_H;
+  const scale = scaleLinear().domain([Math.max(0, lo - pad), hi + pad]).range([LABEL_W + 14, W - 18]).nice();
+  const laneY = (li: number) => TOP + li * LANE_H;
+  const markMid = (li: number) => laneY(li) + (compact ? LANE_H / 2 + 8 : LANE_H / 2);
+  const marks: Mark[] = [];
+  lanes.forEach((lane, li) => {
+    const mid = markMid(li);
+    const laneRows = jpy.filter((r) => r.segment === lane).sort((a, b) => a.perGbHundredths - b.perGbHundredths || a.obs.observation_id.localeCompare(b.obs.observation_id));
+    const placed: Mark[] = [];
+    for (const row of laneRows) {
+      const cx = scale(row.perGbHundredths / 100);
+      let k = 0;
+      let cy = mid;
+      while (placed.some((m) => Math.hypot(m.cx - cx, m.cy - cy) < R * 2.1) && k < 12) {
+        k += 1;
+        cy = mid + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * R * 1.9;
+      }
+      const m = { row, cx, cy };
+      placed.push(m);
+      marks.push(m);
+    }
+  });
+  return { W, H, TOP, AXIS_H, LANE_H, LABEL_W, compact, x: (v) => scale(v), ticks: scale.ticks(compact ? 3 : 6), marks, laneY };
+}
+const layouts: Array<[Layout, string]> = [
+  [layout(960, false), 'hidden sm:block'],
+  [layout(340, true), 'block sm:hidden'],
+];
+
+const hollow = (r: Row) => r.obs.availability !== 'in_stock' || r.obs.kind === 'sold_comp' || r.landedMinor === null;
+const color = (r: Row) =>
+  r.segment === 'sold_comp' ? '#2F4B7C' : r.segment === 'c2c_fixed' || r.segment === 'auction_bid' ? '#B8860B' : r.segment === 'retail_in_stock' ? '#C8553D' : '#5B6770';
+
+function shapePath(grade: string, cx: number, cy: number): string {
+  const r = R;
+  switch (grade) {
+    case 'search_verified':
+      return `M${cx - r},${cy - r}h${2 * r}v${2 * r}h${-2 * r}z`;
+    case 'import_only':
+      return `M${cx},${cy - r * 1.25}L${cx + r * 1.25},${cy}L${cx},${cy + r * 1.25}L${cx - r * 1.25},${cy}z`;
+    case 'snippet_only':
+      return `M${cx},${cy - r * 1.2}L${cx + r * 1.15},${cy + r}L${cx - r * 1.15},${cy + r}z`;
+    default:
+      return `M${cx - r},${cy}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0`;
+  }
+}
+const titleId = `fig${figNo}-title`;
+const descId = `fig${figNo}-desc`;
+---
+<figure class="my-8">
+  <figcaption class="mb-3 flex flex-wrap items-baseline gap-x-3">
+    <span class="figure-label">{locale === 'en' ? `Fig. ${figNo}` : `圖 ${figNo}`}</span>
+    <span class="figure-label" id={titleId}>{t(locale, 'fig.ladder.title')}</span>
+    <span class="text-xs text-[var(--color-ink-soft)] num">{t(locale, 'fig.as_of', { date: asOf })} · n = {jpy.length}</span>
+  </figcaption>
+  {layouts.map(([L, cls], i) => (
+    <svg viewBox={`0 0 ${L.W} ${L.H}`} role="img" aria-labelledby={`${titleId} ${descId}`} aria-hidden={i === 1 ? 'true' : undefined} class={`${cls} w-full`}>
+      {i === 0 && <desc id={descId}>{t(locale, 'fig.ladder.desc')}</desc>}
+      {lanes.map((lane, li) => (
+        <g>
+          <rect x={L.LABEL_W} y={L.laneY(li)} width={L.W - L.LABEL_W} height={L.LANE_H} fill={li % 2 ? '#EFEBE2' : 'transparent'} />
+          {L.compact ? (
+            <text x="6" y={L.laneY(li) + 15} font-size="12" fill="#1B1F24">{t(locale, `lane.${lane}`)}</text>
+          ) : (
+            <text x={L.LABEL_W - 10} y={L.laneY(li) + L.LANE_H / 2 + 4} text-anchor="end" font-size="12" fill="#1B1F24">{t(locale, `lane.${lane}`)}</text>
+          )}
+        </g>
+      ))}
+      {L.ticks.map((v) => (
+        <g>
+          <line x1={L.x(v)} x2={L.x(v)} y1={L.TOP} y2={L.H - L.AXIS_H} stroke="#C9C3B6" stroke-width="1" />
+          <text x={L.x(v)} y={L.H - L.AXIS_H + 16} text-anchor="middle" font-size="11" fill="#4A5058" font-family="IBM Plex Mono, monospace">{yen(Math.round(v))}</text>
+        </g>
+      ))}
+      <text x={L.W - 8} y={L.H - 8} text-anchor="end" font-size="11" fill="#4A5058">{t(locale, 'fig.ladder.axis')}</text>
+      {L.marks.map(({ row, cx, cy }) => (
+        <path
+          d={shapePath(row.obs.evidence_grade, cx, cy)}
+          fill={hollow(row) ? '#F7F5F0' : color(row)}
+          stroke={color(row)}
+          stroke-width="1.8"
+          stroke-dasharray={row.landedMinor === null ? '3 2' : undefined}
+        >
+          <title>{`${row.sku.sku_id} · ${t(locale, `lane.${row.segment}`)} · ${yen(Math.round(row.perGbHundredths / 100))}/GB${row.landedMinor === null ? ' · ' + t(locale, 'price.shipping_unknown') : ''}`}</title>
+        </path>
+      ))}
+      {lanes.length === 0 && (
+        <text x={L.W / 2} y={L.TOP + 30} text-anchor="middle" font-size="13" fill="#5B6770">{t(locale, 'home.kpi.none')}</text>
+      )}
+    </svg>
+  ))}
+  <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[var(--color-ink-soft)]" aria-label="legend">
+    <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#5B6770" /></svg> {t(locale, 'grade.page_verified')}</li>
+    <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" fill="#5B6770" /></svg> {t(locale, 'grade.search_verified')}</li>
+    <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0.5L13.5 7L7 13.5L0.5 7z" fill="#5B6770" /></svg> {t(locale, 'grade.import_only')}</li>
+    <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#F7F5F0" stroke="#5B6770" stroke-width="1.6" /></svg> {t(locale, 'avail.out_of_stock')} / {t(locale, 'avail.sold')}</li>
+    <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#F7F5F0" stroke="#5B6770" stroke-width="1.6" stroke-dasharray="3 2" /></svg> {t(locale, 'price.shipping_unknown')}</li>
+  </ul>
+  <p class="mt-2 text-xs text-[var(--color-ink-soft)]">{t(locale, 'fig.source', { id: snapshotId })}</p>
+</figure>

@@ -1,0 +1,38 @@
+---
+// Evidence-grade scale: four public grades, two excluded grades, buy-language floor.
+import { t, type Locale } from '../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const grades = ['page_verified', 'search_verified', 'import_only', 'snippet_only'] as const;
+const excluded = locale === 'en' ? 'fetch incomplete / unknown — never published' : locale === 'ja' ? '取得不完全・不明 — 公開しない' : '讀取不完整／不明 — 不公開';
+const floor = locale === 'en' ? 'may support purchase language' : locale === 'ja' ? '購入判断に使える' : '可作為購買判斷依據';
+const clue = locale === 'en' ? 'a clue only' : locale === 'ja' ? '手がかりのみ' : '僅供線索';
+const W = 640;
+const step = 130;
+---
+<figure class="my-6">
+  <svg viewBox={`0 0 ${W} 150`} role="img" aria-label={grades.map((g) => t(locale, `grade.${g}`)).join(' > ')} class="block w-full">
+    <line x1="40" y1="60" x2={40 + step * 3} y2="60" stroke="#1B1F24" stroke-width="1.5" />
+    {grades.map((g, i) => (
+      <g>
+        <circle cx={40 + i * step} cy="60" r="11" fill={i < 3 ? '#2F4B7C' : '#F7F5F0'} stroke="#2F4B7C" stroke-width="2" />
+        <text x={40 + i * step} y="36" text-anchor="middle" font-size="13" fill="#1B1F24">{t(locale, `grade.${g}`)}</text>
+        <text x={40 + i * step} y="88" text-anchor="middle" font-size="11" fill="#4A5058" font-family="IBM Plex Mono, monospace" lang="en">{g}</text>
+      </g>
+    ))}
+    <path d={`M28,108 H${40 + step * 2 + 14}`} stroke="#2F4B7C" stroke-width="3" />
+    <text x="28" y="126" font-size="11" fill="#2F4B7C">{floor}</text>
+    <path d={`M${40 + step * 3 - 14},108 H${40 + step * 3 + 14}`} stroke="#B8860B" stroke-width="3" />
+    <text x={40 + step * 3 - 14} y="126" font-size="11" fill="#B8860B">{clue}</text>
+    <rect x={40 + step * 3 + 50} y="44" width={W - (40 + step * 3 + 60)} height="32" fill="url(#ev-hatch)" stroke="#5B6770" stroke-dasharray="3 2" />
+    <defs>
+      <pattern id="ev-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#C9C3B6" stroke-width="2" />
+      </pattern>
+    </defs>
+    <text x={40 + step * 3 + 56} y="96" font-size="11" fill="#5B6770">{excluded}</text>
+  </svg>
+</figure>

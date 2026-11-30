@@ -1,0 +1,164 @@
+{
+  "$comment": "Public SKU, board and QVL catalog. Snapshot rows may reference only sku_id values listed here. spec_status 'pending' rows render with a 'spec not yet verified' badge and are excluded from spec drawings until verified. QVL rows with match 'module_family_inferred' list only a related single-module part; they are shown as inferred, never as kit QVL. Every SKU stays spec_status 'pending' until each detailed fact (rated and JEDEC timings, voltage, physical attributes) is backed by a verified first-party reference for that exact kit.",
+  "version": "catalog.v1",
+  "skus": [
+    {
+      "sku_id": "KF556C40BBK2-128",
+      "brand": "Kingston",
+      "line": "FURY Beast",
+      "form_factor": "UDIMM",
+      "ddr": 5,
+      "module_count": 2,
+      "module_gb": 64,
+      "kit_gb": 128,
+      "rated": {
+        "speed_mts": 5600,
+        "cas": 40,
+        "timings": "40-40-40-80",
+        "voltage_mv": 1250,
+        "profile": "xmp_expo"
+      },
+      "jedec": {
+        "speed_mts": 4800,
+        "cas": 40,
+        "timings": "40-39-39",
+        "voltage_mv": 1100
+      },
+      "heatspreader": true,
+      "rgb": false,
+      "pcb_sides": "double",
+      "spec_status": "pending",
+      "refs": [
+        "ref_kingston_fury_beast_ddr5",
+        "ref_asus_tuf_b850_plus_wifi_qvl_r9000"
+      ]
+    },
+    {
+      "sku_id": "CT2K64G56C46U5",
+      "brand": "Crucial",
+      "line": "Crucial DDR5",
+      "form_factor": "UDIMM",
+      "ddr": 5,
+      "module_count": 2,
+      "module_gb": 64,
+      "kit_gb": 128,
+      "rated": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": "46-45-45",
+        "voltage_mv": 1100,
+        "profile": "jedec"
+      },
+      "jedec": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": "46-45-45",
+        "voltage_mv": 1100
+      },
+      "heatspreader": false,
+      "rgb": false,
+      "pcb_sides": "double",
+      "spec_status": "pending",
+      "refs": [
+        "ref_crucial_ddr5_5600_64gb",
+        "ref_asus_tuf_b850_plus_wifi_qvl_r9000"
+      ]
+    },
+    {
+      "sku_id": "CP2K64G56C46U5",
+      "brand": "Crucial",
+      "line": "Crucial Pro",
+      "form_factor": "UDIMM",
+      "ddr": 5,
+      "module_count": 2,
+      "module_gb": 64,
+      "kit_gb": 128,
+      "rated": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": "46-45-45",
+        "voltage_mv": 1100,
+        "profile": "jedec"
+      },
+      "jedec": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": "46-45-45",
+        "voltage_mv": 1100
+      },
+      "heatspreader": true,
+      "rgb": false,
+      "pcb_sides": "double",
+      "spec_status": "pending",
+      "refs": [
+        "ref_crucial_pro_ddr5_5600_64gb",
+        "ref_asus_tuf_b850_plus_wifi_qvl_r9000"
+      ]
+    },
+    {
+      "sku_id": "CMK128GX5M2D5600C40",
+      "brand": "Corsair",
+      "line": "VENGEANCE",
+      "form_factor": "UDIMM",
+      "ddr": 5,
+      "module_count": 2,
+      "module_gb": 64,
+      "kit_gb": 128,
+      "rated": {
+        "speed_mts": 5600,
+        "cas": 40,
+        "timings": null,
+        "voltage_mv": null,
+        "profile": "xmp"
+      },
+      "jedec": null,
+      "heatspreader": true,
+      "rgb": false,
+      "pcb_sides": null,
+      "spec_status": "pending",
+      "refs": []
+    }
+  ],
+  "boards": [
+    {
+      "board_key": "asus_tuf_gaming_b850_plus_wifi",
+      "vendor": "ASUS",
+      "model": "TUF GAMING B850-PLUS WIFI",
+      "socket": "AM5",
+      "chipset": "B850",
+      "dimm_slots": 4,
+      "qvl_ref": "ref_asus_tuf_b850_plus_wifi_qvl_r9000"
+    }
+  ],
+  "qvl": [
+    {
+      "board_key": "asus_tuf_gaming_b850_plus_wifi",
+      "cpu_family": "ryzen_9000",
+      "listed_part": "KF556C40BBK2-128",
+      "listed_as": "kit",
+      "dimm_population": 2,
+      "tested_speed_mts": 5600,
+      "ref_id": "ref_asus_tuf_b850_plus_wifi_qvl_r9000",
+      "checked_on": "2026-11-29",
+      "match": "exact_kit",
+      "relates_to_sku_ids": [
+        "KF556C40BBK2-128"
+      ]
+    },
+    {
+      "board_key": "asus_tuf_gaming_b850_plus_wifi",
+      "cpu_family": "ryzen_9000",
+      "listed_part": "CT64G56C46U5.M16B1",
+      "listed_as": "single_module",
+      "dimm_population": 2,
+      "tested_speed_mts": 5600,
+      "ref_id": "ref_asus_tuf_b850_plus_wifi_qvl_r9000",
+      "checked_on": "2026-11-29",
+      "match": "module_family_inferred",
+      "relates_to_sku_ids": [
+        "CT2K64G56C46U5",
+        "CP2K64G56C46U5"
+      ]
+    }
+  ]
+}

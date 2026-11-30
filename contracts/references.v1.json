@@ -1,0 +1,38 @@
+{
+  "$comment": "Curated reference catalog. Snapshots, the SKU catalog and the QVL matrix cite these ids; they never carry URL strings of their own. Every URL here is a first-party manufacturer, platform or official-statistics page, checked on the stated date. Only status 'verified' references are linked on the site; 'pending_verification' URLs are candidates awaiting a first-party check.",
+  "version": "references.v1",
+  "references": [
+    {
+      "ref_id": "ref_asus_tuf_b850_plus_wifi_qvl_r9000",
+      "kind": "qvl",
+      "publisher": "ASUS",
+      "url": "https://www.asus.com/jp/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b850-plus-wifi/helpdesk_qvl_memory?model2Name=TUF-GAMING-B850-PLUS-WIFI",
+      "checked_on": "2026-11-29",
+      "status": "verified"
+    },
+    {
+      "ref_id": "ref_kingston_fury_beast_ddr5",
+      "kind": "manufacturer_spec",
+      "publisher": "Kingston",
+      "url": "https://www.kingston.com/jp/memory/gaming/kingston-fury-beast-ddr5-memory",
+      "checked_on": null,
+      "status": "pending_verification"
+    },
+    {
+      "ref_id": "ref_crucial_ddr5_5600_64gb",
+      "kind": "manufacturer_spec",
+      "publisher": "Crucial",
+      "url": "https://www.crucial.jp/memory/ddr5/ct2k64g56c46u5",
+      "checked_on": null,
+      "status": "pending_verification"
+    },
+    {
+      "ref_id": "ref_crucial_pro_ddr5_5600_64gb",
+      "kind": "manufacturer_spec",
+      "publisher": "Crucial",
+      "url": "https://www.crucial.jp/memory/ddr5/cp2k64g56c46u5",
+      "checked_on": null,
+      "status": "pending_verification"
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "$comment": "Per-store public republication policy. Default-deny: a store_key that is absent here, or a (kind, retention) combination it does not allow, is excluded by Gate 1 and rejected by Gate 2. Display names are official store names; translations live in the site's i18n dictionaries. An item_route whose route_status is not 'verified' is treated as mode 'none': rows must carry outbound null.",
+  "version": "public-sources.v1",
+  "reviewed_on": "2026-11-30",
+  "stores": [
+    {
+      "store_key": "dospara",
+      "name_ja": "ドスパラ",
+      "name_en": "Dospara",
+      "channel": "retail",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing"
+      ],
+      "retention": "historical",
+      "downloads": true,
+      "outbound": {
+        "mode": "item_route",
+        "template": "https://www.dospara.co.jp/SBR1534/{item_id}.html",
+        "item_id_pattern": "^IC[0-9]{6}$",
+        "route_status": "verified"
+      }
+    },
+    {
+      "store_key": "pc4u",
+      "name_ja": "PC4U",
+      "name_en": "PC4U",
+      "channel": "retail",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing"
+      ],
+      "retention": "historical",
+      "downloads": true,
+      "outbound": {
+        "mode": "item_route",
+        "template": "https://www.pc4u.co.jp/view/item/{item_id}",
+        "item_id_pattern": "^[0-9]{12}$",
+        "route_status": "verified"
+      }
+    },
+    {
+      "store_key": "ark",
+      "name_ja": "パソコンショップアーク",
+      "name_en": "PC SHOP ARK",
+      "channel": "retail",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing"
+      ],
+      "retention": "historical",
+      "downloads": true,
+      "outbound": {
+        "mode": "item_route",
+        "template": "https://www.ark-pc.co.jp/i/{item_id}/",
+        "item_id_pattern": "^[0-9]{8}$",
+        "route_status": "verified"
+      }
+    },
+    {
+      "store_key": "tsukumo",
+      "name_ja": "ツクモ",
+      "name_en": "TSUKUMO",
+      "channel": "retail",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing"
+      ],
+      "retention": "historical",
+      "downloads": true,
+      "outbound": {
+        "mode": "item_route",
+        "template": "https://shop.tsukumo.co.jp/goods/{item_id}/",
+        "item_id_pattern": "^[0-9]{13}$",
+        "route_status": "pending_verification"
+      }
+    },
+    {
+      "store_key": "amazon_jp",
+      "name_ja": "Amazon.co.jp",
+      "name_en": "Amazon.co.jp",
+      "channel": "marketplace",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing"
+      ],
+      "retention": "point_in_time",
+      "downloads": false,
+      "outbound": {
+        "mode": "item_route",
+        "template": "https://www.amazon.co.jp/dp/{item_id}",
+        "item_id_pattern": "^B0[A-Z0-9]{8}$",
+        "route_status": "verified"
+      }
+    },
+    {
+      "store_key": "yahoo_shopping",
+      "name_ja": "Yahoo!ショッピング",
+      "name_en": "Yahoo! Shopping",
+      "channel": "marketplace",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing"
+      ],
+      "retention": "point_in_time",
+      "downloads": false,
+      "outbound": {
+        "mode": "none"
+      }
+    },
+    {
+      "store_key": "mercari",
+      "name_ja": "メルカリ",
+      "name_en": "Mercari",
+      "channel": "c2c",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing",
+        "sold_comp"
+      ],
+      "retention": "historical",
+      "downloads": true,
+      "outbound": {
+        "mode": "none"
+      }
+    },
+    {
+      "store_key": "yahoo_flea_market",
+      "name_ja": "Yahoo!フリマ",
+      "name_en": "Yahoo! Flea Market",
+      "channel": "c2c",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing",
+        "sold_comp"
+      ],
+      "retention": "historical",
+      "downloads": true,
+      "outbound": {
+        "mode": "none"
+      }
+    },
+    {
+      "store_key": "yahoo_auctions",
+      "name_ja": "Yahoo!オークション",
+      "name_en": "Yahoo! Auctions",
+      "channel": "auction",
+      "country": "JP",
+      "currency": "JPY",
+      "allowed_kinds": [
+        "listing",
+        "sold_comp"
+      ],
+      "retention": "historical",
+      "downloads": true,
+      "outbound": {
+        "mode": "none"
+      }
+    },
+    {
+      "store_key": "newegg",
+      "name_ja": "Newegg",
+      "name_en": "Newegg",
+      "channel": "retail",
+      "country": "US",
+      "currency": "USD",
+      "allowed_kinds": [
+        "listing"
+      ],
+      "retention": "point_in_time",
+      "downloads": false,
+      "outbound": {
+        "mode": "item_route",
+        "template": "https://www.newegg.com/p/{item_id}",
+        "item_id_pattern": "^N82E168[0-9]{8}$",
+        "route_status": "pending_verification"
+      }
+    },
+    {
+      "store_key": "amazon_us",
+      "name_ja": "Amazon.com",
+      "name_en": "Amazon.com",
+      "channel": "marketplace",
+      "country": "US",
+      "currency": "USD",
+      "allowed_kinds": [
+        "listing"
+      ],
+      "retention": "point_in_time",
+      "downloads": false,
+      "outbound": {
+        "mode": "item_route",
+        "template": "https://www.amazon.com/dp/{item_id}",
+        "item_id_pattern": "^B0[A-Z0-9]{8}$",
+        "route_status": "pending_verification"
+      }
+    }
+  ]
+}

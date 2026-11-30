@@ -1,0 +1,29 @@
+---
+// Past-tense, neutral availability label. The freshness script may upgrade it
+// to a fresh badge inside 24 h or an expired notice; without JS it stays as is.
+import { t, type Locale } from '../i18n/index.ts';
+import type { Row } from '../lib/selectors.ts';
+
+interface Props {
+  row: Row;
+  locale: Locale;
+  generatedAt: string;
+}
+const { row, locale, generatedAt } = Astro.props;
+const o = row.obs;
+const label = o.kind === 'sold_comp' ? t(locale, 'avail.sold') : t(locale, `avail.${o.availability}`);
+---
+<span
+  class="obs-badge"
+  data-fresh
+  data-observed-at={o.observed_at}
+  data-generated-at={generatedAt}
+  data-kind={o.kind}
+  data-listing-type={o.listing_type}
+  data-price-basis={o.price_basis}
+  data-availability={o.availability}
+  data-grade={o.evidence_grade}
+  data-ff={o.form_factor_verified ? '1' : '0'}
+  data-preorder={o.preorder ? '1' : '0'}
+  data-grade-label={t(locale, `grade.${o.evidence_grade}`)}
+><span class="static">{label}</span><span class="live" aria-live="polite"></span></span>

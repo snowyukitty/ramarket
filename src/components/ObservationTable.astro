@@ -1,0 +1,73 @@
+---
+import ObsBadge from './ObsBadge.astro';
+import { formatJst, man, t, usd, yen, type Locale } from '../i18n/index.ts';
+import { formatHundredths } from '../lib/money.ts';
+import { outboundUrl, type Row } from '../lib/selectors.ts';
+
+interface Props {
+  rows: Row[];
+  locale: Locale;
+  generatedAt: string;
+  caption: string;
+}
+const { rows, locale, generatedAt, caption } = Astro.props;
+const sorted = [...rows].sort((a, b) => a.sku.kit_gb - b.sku.kit_gb || a.perGbHundredths - b.perGbHundredths);
+const storeName = (r: Row) => (locale === 'en' ? r.store.name_en : r.store.name_ja);
+const price = (r: Row) => (r.obs.currency === 'USD' ? usd(r.knownMinor) : yen(r.landedMinor ?? r.knownMinor));
+---
+<div class="overflow-x-auto">
+  <table class="data-table sm:min-w-[720px]">
+    <caption class="mb-2 text-left figure-label">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{t(locale, 'col.sku')}</th>
+        <th scope="col">{t(locale, 'col.store')}</th>
+        <th scope="col">{t(locale, 'col.status')}</th>
+        <th scope="col" class="r">{t(locale, 'col.price')}</th>
+        <th scope="col" class="r">{t(locale, 'col.per_gb')}</th>
+        <th scope="col">{t(locale, 'col.grade')}</th>
+        <th scope="col">{t(locale, 'col.observed')}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {sorted.map((r) => {
+        const url = outboundUrl(r);
+        return (
+          <tr>
+            <td>
+              <span lang="en" class="num">{r.sku.sku_id}</span>
+              <div class="text-xs text-[var(--color-ink-soft)]"><span lang="en">{r.sku.brand}</span> · {r.sku.kit_gb} GB ({r.sku.module_count}×{r.sku.module_gb})</div>
+            </td>
+            <td data-label={t(locale, 'col.store')}>
+              {url ? (
+                <a href={url} rel="noopener noreferrer nofollow" target="_blank"><span lang={locale === 'en' ? 'en' : 'ja'}>{storeName(r)}</span></a>
+              ) : (
+                <span lang={locale === 'en' ? 'en' : 'ja'}>{storeName(r)}</span>
+              )}
+              <div class="text-xs text-[var(--color-ink-soft)]">
+                {t(locale, `channel.${r.store.channel}`)} · {t(locale, `cond.${r.obs.condition}`)}
+                {r.pointInTime && <> · {t(locale, 'price.point_in_time')}</>}
+              </div>
+            </td>
+            <td data-label={t(locale, 'col.status')}><ObsBadge row={r} locale={locale} generatedAt={generatedAt} /></td>
+            <td class="r" data-label={t(locale, 'col.price')}>
+              <span class="num">{price(r)}</span>
+              {r.obs.currency === 'JPY' && man(locale, r.landedMinor ?? r.knownMinor) && <div class="text-xs text-[var(--color-ink-soft)]">{man(locale, r.landedMinor ?? r.knownMinor)}</div>}
+              <div class="text-xs text-[var(--color-ink-soft)]">
+                {r.landedMinor === null
+                  ? t(locale, r.obs.currency === 'USD' ? 'price.fx_reference' : 'price.shipping_unknown')
+                  : r.obs.shipping_state === 'included'
+                    ? t(locale, 'price.shipping_included')
+                    : t(locale, 'price.shipping_extra', { amount: yen(r.obs.shipping_minor ?? 0) })}
+              </div>
+              {r.obs.conditional_benefits.length > 0 && <div class="text-xs text-[var(--color-ochre)]">{t(locale, 'price.benefits')}</div>}
+            </td>
+            <td class="r num" data-label={t(locale, 'col.per_gb')}>{r.obs.currency === 'JPY' ? `${yen(Math.round(r.perGbHundredths / 100))}` : '—'}<div class="text-xs text-[var(--color-ink-soft)] num">{r.obs.currency === 'JPY' ? formatHundredths(r.perGbHundredths) : ''}</div></td>
+            <td class="text-xs" data-label={t(locale, 'col.grade')}>{t(locale, `grade.${r.obs.evidence_grade}`)}{r.obs.caveats.map((c) => <div class="text-[var(--color-ink-soft)]">{t(locale, `caveat.${c}`)}</div>)}</td>
+            <td class="text-xs num" data-label={t(locale, 'col.observed')}><time datetime={r.obs.observed_at}>{formatJst(r.obs.observed_at, locale)}</time></td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>

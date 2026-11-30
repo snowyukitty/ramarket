@@ -1,0 +1,57 @@
+---
+// 溢價計 — semicircle gauge of lowest in-stock retail vs sold-comp median.
+import { t, type Locale } from '../i18n/index.ts';
+
+interface Props {
+  spreadBp: number | null;
+  locale: Locale;
+  figNo: number;
+  nSold: number;
+  nRetail: number;
+}
+const { spreadBp, locale, figNo, nSold, nRetail } = Astro.props;
+
+const W = 260;
+const H = 160;
+const CX = W / 2;
+const CY = 128;
+const R = 100;
+// Gauge range: -50% .. +150% premium.
+const MIN = -5000;
+const MAX = 15000;
+const clamp = (v: number) => Math.max(MIN, Math.min(MAX, v));
+const angle = (bp: number) => Math.PI * (1 - (clamp(bp) - MIN) / (MAX - MIN));
+const pt = (a: number, r = R) => [CX + r * Math.cos(a), CY - r * Math.sin(a)] as const;
+function arc(fromBp: number, toBp: number): string {
+  const [x1, y1] = pt(angle(fromBp));
+  const [x2, y2] = pt(angle(toBp));
+  return `M${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)}`;
+}
+const pct = spreadBp === null ? null : spreadBp / 100;
+const needle = spreadBp === null ? null : pt(angle(spreadBp), R - 14);
+const titleId = `fig${figNo}-title`;
+---
+<figure class="rounded-sm border hairline bg-[var(--color-paper)] p-4">
+  <figcaption class="mb-1 flex items-baseline gap-2">
+    <span class="figure-label text-sm">{locale === 'en' ? `Fig. ${figNo}` : `圖 ${figNo}`}</span>
+    <span class="figure-label text-sm" id={titleId}>{t(locale, 'fig.spread.title')}</span>
+  </figcaption>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={titleId} class="mx-auto block w-full max-w-[280px]">
+    <desc>{t(locale, 'fig.spread.desc')}</desc>
+    <path d={arc(MIN, 0)} fill="none" stroke="#2F4B7C" stroke-width="14" />
+    <path d={arc(0, 5000)} fill="none" stroke="#C9C3B6" stroke-width="14" />
+    <path d={arc(5000, MAX)} fill="none" stroke="#C8553D" stroke-width="14" />
+    {needle && (
+      <g>
+        <line x1={CX} y1={CY} x2={needle[0].toFixed(1)} y2={needle[1].toFixed(1)} stroke="#1B1F24" stroke-width="2.5" />
+        <circle cx={CX} cy={CY} r="5" fill="#1B1F24" />
+      </g>
+    )}
+    <text x={CX} y={CY - 32} text-anchor="middle" font-size="26" font-family="IBM Plex Mono, monospace" fill="#1B1F24">
+      {pct === null ? '—' : `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`}
+    </text>
+    <text x="22" y={CY + 22} font-size="10" fill="#4A5058" font-family="IBM Plex Mono, monospace">-50%</text>
+    <text x={W - 22} y={CY + 22} text-anchor="end" font-size="10" fill="#4A5058" font-family="IBM Plex Mono, monospace">+150%</text>
+  </svg>
+  <p class="mt-1 text-center text-xs text-[var(--color-ink-soft)] num">{t(locale, 'fig.spread.desc')} n = {nRetail} / {nSold}</p>
+</figure>
