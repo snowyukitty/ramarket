@@ -131,3 +131,18 @@ describe('watch board', () => {
     expect(list[0]?.pending).toHaveLength(1);
   });
 });
+
+describe('headline tense and comparison basis (copy)', async () => {
+  const { insightLabels } = await import('../src/i18n/insights.ts');
+  for (const loc of ['zh-Hant', 'ja', 'en'] as const) {
+    const L = insightLabels(loc);
+    it(`${loc}: availability-bearing headlines are dated to the observation`, () => {
+      const when = loc === 'en' ? /when observed/ : loc === 'ja' ? /観測時/ : /觀測時/;
+      for (const h of [L.head.best_value_in_stock, L.head.cheapest_per_gb_overall, L.head.retail_above_sold, L.head.restock_watch, L.restockPendingHead]) {
+        expect(h).toMatch(when);
+      }
+      expect(L.basis.in_stock).toMatch(when);
+    });
+  }
+});
+
