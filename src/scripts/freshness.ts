@@ -25,7 +25,7 @@ function apply(): void {
     const live = el.querySelector<HTMLElement>('.live');
     if (state === 'fresh') {
       el.dataset.state = 'fresh';
-      if (live) live.textContent = badgeTpl.replace('{grade}', d.gradeLabel ?? '').replace('{h}', String(ageHours(facts.observed_at, now)));
+      if (live) live.textContent = badgeTpl.replace('{grade}', d.gradeLabel ?? '').replace('{h}', ageHours(facts.observed_at, now) < 1 ? '<1' : String(ageHours(facts.observed_at, now)));
     } else if (state === 'expired') {
       el.dataset.state = 'expired';
       if (live) live.textContent = expiredTpl;

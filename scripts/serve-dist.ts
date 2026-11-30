@@ -46,7 +46,7 @@ function parseHeaders(): Rule[] {
   return rules;
 }
 
-const rules = parseHeaders();
+
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   let rel = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
@@ -62,7 +62,7 @@ const server = createServer((req, res) => {
     file = join(DIST, '404.html');
     rel = '404.html';
   }
-  for (const r of rules) if (r.pattern.test(url.pathname)) for (const [k, v] of r.headers) res.setHeader(k, v);
+  for (const r of parseHeaders()) if (r.pattern.test(url.pathname)) for (const [k, v] of r.headers) res.setHeader(k, v);
   res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
   res.writeHead(status);
   res.end(readFileSync(file));

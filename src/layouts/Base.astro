@@ -19,6 +19,7 @@ const desc = description ?? t(locale, 'site.description');
 const canonical = new URL(localePath(locale, path), Astro.site).href;
 const nav: Array<[string, Parameters<typeof t>[1]]> = [
   ['/', 'nav.market'],
+  ['/compare/', 'nav.compare'],
   ['/methodology/', 'nav.methodology'],
 ];
 const htmlLang = locale === 'zh-Hant' ? 'zh-Hant' : locale;
