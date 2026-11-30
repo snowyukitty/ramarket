@@ -1,0 +1,32 @@
+---
+// ja/en summary of a zh-Hant guide: the same figure, the key points, the
+// source, and a link to the full article. Nothing here is purchase advice.
+import Base from '../layouts/Base.astro';
+import GuideFigure from './GuideFigure.astro';
+import { AMD_9950X_URL, AMD_CHECKED, guidePack, type GuideSlug } from '../i18n/guides/index.ts';
+
+interface Props {
+  locale: 'ja' | 'en';
+  slug: GuideSlug;
+}
+const { locale, slug } = Astro.props;
+const G = guidePack(locale);
+const item = G.items[slug];
+---
+<Base locale={locale} path={`/guide/${slug}/`} title={item.title} description={item.desc}>
+  <article class="mx-auto max-w-3xl py-8 leading-relaxed">
+    <p class="kicker">{G.kicker}</p>
+    <h1 class="mt-1 text-3xl">{item.title}</h1>
+    <p class="mt-2 text-sm text-[var(--color-ink-soft)]">{G.summaryNote} <a href={`/guide/${slug}/`} hreflang="zh-Hant">{G.fullArticle} →</a></p>
+    <p class="mt-4">{item.lede}</p>
+    <GuideFigure slug={slug} figure={item.figure} />
+    <h2 class="mt-8 text-xl">{G.keyPoints}</h2>
+    <ul class="mt-2 list-disc space-y-1 pl-6">
+      {item.points.map((p) => <li>{p}</li>)}
+    </ul>
+    {slug === 'am5-2dimm-vs-4dimm' && (
+      <p class="mt-4 text-sm"><a href={AMD_9950X_URL} rel="noopener noreferrer nofollow" target="_blank">{G.sourceAmd}</a>{G.checkedOn.replace('{date}', AMD_CHECKED)}</p>
+    )}
+    <p class="mt-10 text-sm text-[var(--color-ink-soft)]">{G.disclaimer}</p>
+  </article>
+</Base>

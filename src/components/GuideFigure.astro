@@ -1,0 +1,78 @@
+---
+// The three guide figures, drawn at build time from stated formulas and
+// official limits. Text inside the SVG comes from the locale's guide pack.
+import type { GuideItem, GuideSlug } from '../i18n/guides/types.ts';
+
+interface Props {
+  slug: GuideSlug;
+  figure: GuideItem['figure'];
+}
+const { slug, figure } = Astro.props;
+const L = figure.labels;
+const fwl = (cl: number, mts: number) => (cl * 2000) / mts; // ns
+const latencyRows = [
+  { label: L.jedec5600, cl: 46, mts: 5600 },
+  { label: L.expo5600, cl: 40, mts: 5600 },
+  { label: L.expo6000, cl: 30, mts: 6000 },
+];
+const maxNs = Math.max(...latencyRows.map((r) => fwl(r.cl, r.mts)));
+const amdRows = [
+  { label: L.two, mts: 5600 },
+  { label: L.four, mts: 3600 },
+];
+---
+<figure class="my-6">
+  {slug === 'udimm-vs-sodimm' && (
+    <svg viewBox="0 0 640 230" role="img" aria-label={figure.aria} class="block w-full">
+      <g transform="translate(20,20)">
+        <rect width={133.35 * 4.4} height="62" rx="3" fill="#3a4049" />
+        {Array.from({ length: 96 }, (_, i) => i * (133.35 * 4.4 - 10) / 96 + 5).filter((x) => Math.abs(x - 133.35 * 4.4 * 0.465) > 6).map((x) => <rect x={x} y="50" width="3.6" height="10" fill="#c9a227" />)}
+        <text x={133.35 * 2.2} y="32" text-anchor="middle" fill="#F7F5F0" font-size="14">{L.udimm}</text>
+        <text x="0" y="82" font-size="12" fill="#4A5058" font-family="IBM Plex Mono, monospace">133.35 mm · 288 pin</text>
+      </g>
+      <g transform="translate(20,130)">
+        <rect width={69.6 * 4.4} height="58" rx="3" fill="#2f6b4f" />
+        {Array.from({ length: 52 }, (_, i) => i * (69.6 * 4.4 - 10) / 52 + 5).filter((x) => Math.abs(x - 69.6 * 4.4 * 0.43) > 6).map((x) => <rect x={x} y="46" width="3.6" height="10" fill="#c9a227" />)}
+        <text x={69.6 * 2.2} y="30" text-anchor="middle" fill="#F7F5F0" font-size="14">{L.sodimm}</text>
+        <text x="0" y="78" font-size="12" fill="#4A5058" font-family="IBM Plex Mono, monospace">69.6 mm · 262 pin</text>
+      </g>
+    </svg>
+  )}
+  {slug === 'jedec-vs-expo' && (
+    <svg viewBox="0 0 640 150" role="img" aria-label={figure.aria} class="block w-full">
+      {latencyRows.map((r, i) => {
+        const ns = fwl(r.cl, r.mts);
+        const w = (ns / maxNs) * 360;
+        return (
+          <g transform={`translate(0,${16 + i * 42})`}>
+            <text x="0" y="16" font-size="13" fill="#1B1F24">{r.label}</text>
+            <rect x="230" y="2" width={w} height="20" fill={i === 0 ? '#5B6770' : '#2F4B7C'} />
+            <text x={236 + w} y="17" font-size="12" fill="#1B1F24" font-family="IBM Plex Mono, monospace">{ns.toFixed(2)} ns</text>
+          </g>
+        );
+      })}
+    </svg>
+  )}
+  {slug === 'am5-2dimm-vs-4dimm' && (
+    <svg viewBox="0 0 640 150" role="img" aria-label={figure.aria} class="block w-full">
+      <defs>
+        <pattern id="g3-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#B8860B" stroke-width="2" />
+        </pattern>
+      </defs>
+      {amdRows.map((r, i) => {
+        const w = (r.mts / 6400) * 380;
+        return (
+          <g transform={`translate(0,${18 + i * 50})`}>
+            <text x="0" y="17" font-size="13" fill="#1B1F24">{r.label}</text>
+            <rect x="230" y="2" width={w} height="22" fill="#2F4B7C" />
+            {i === 1 && <rect x={230 + w} y="2" width={(1200 / 6400) * 380} height="22" fill="url(#g3-hatch)" stroke="#B8860B" stroke-dasharray="3 2" />}
+            <text x={236 + w + (i === 1 ? (1200 / 6400) * 380 : 0)} y="18" font-size="12" fill="#1B1F24" font-family="IBM Plex Mono, monospace">DDR5-{r.mts}</text>
+          </g>
+        );
+      })}
+      <text x="230" y="140" font-size="11" fill="#765400">{L.hatch}</text>
+    </svg>
+  )}
+  <figcaption class="text-xs text-[var(--color-ink-soft)]">{figure.caption}</figcaption>
+</figure>

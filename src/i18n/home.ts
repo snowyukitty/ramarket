@@ -64,7 +64,7 @@ const ja: HomeLabels = {
   tools: 'ツールと資料',
   toolCompare: '旧モジュールの売却も含めた実質現金コストを計算。',
   toolCompat: 'マザーボード QVL と「単品 ≠ キット」の違い。',
-  toolGuides: 'UDIMM／SODIMM、JEDEC／EXPO、2 枚か 4 枚か（中国語）。',
+  toolGuides: 'UDIMM／SODIMM、JEDEC／EXPO、2 枚か 4 枚か（要約）。',
   toolData: '書き換え不可のスナップショット JSON（CC BY 4.0）。',
 };
 
@@ -97,7 +97,7 @@ const en: HomeLabels = {
   tools: 'Tools and references',
   toolCompare: 'Cash cost of an upgrade, including selling the old modules.',
   toolCompat: 'Motherboard QVLs, and why a single module is not a kit.',
-  toolGuides: 'UDIMM vs SODIMM, JEDEC vs EXPO, two DIMMs or four (Chinese).',
+  toolGuides: 'UDIMM vs SODIMM, JEDEC vs EXPO, two DIMMs or four (summaries).',
   toolData: 'Immutable snapshot JSON downloads (CC BY 4.0).',
 };
 

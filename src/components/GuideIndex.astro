@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Locale } from '../i18n/index.ts';
+import { localePath } from '../i18n/index.ts';
+import { GUIDE_SLUGS, guidePack } from '../i18n/guides/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const G = guidePack(locale);
+---
+<Base locale={locale} path="/guide/" title={G.indexTitle} description={G.indexLede}>
+  <section class="mx-auto max-w-3xl py-8">
+    <h1 class="text-3xl">{G.indexTitle}</h1>
+    <p class="mt-2 text-[var(--color-ink-soft)]">{G.indexLede}</p>
+    {locale !== 'zh-Hant' && <p class="mt-1 text-sm text-[var(--color-ink-soft)]">{G.summaryNote}</p>}
+    <ul class="mt-6 space-y-6">
+      {GUIDE_SLUGS.map((slug) => (
+        <li class="rule-top pt-4"><a href={localePath(locale, `/guide/${slug}/`)} class="text-xl font-semibold">{G.items[slug].title}</a><p class="mt-1 text-[var(--color-ink-soft)]">{G.items[slug].desc}</p></li>
+      ))}
+    </ul>
+  </section>
+</Base>

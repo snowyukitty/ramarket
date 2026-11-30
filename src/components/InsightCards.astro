@@ -61,7 +61,7 @@ const shown = insights.slice(0, limit);
               <>{k > 0 && ' · '}<a href={localePath(locale, `/sku/${sku.toLowerCase()}/`)} lang="en" class="num">{sku}</a></>
             ))}
             {i.evidencePath && (
-              <>{uniqueSkus(i.rows).length > 0 && ' · '}<a href={i.evidencePath.startsWith('/guide/') ? i.evidencePath : localePath(locale, i.evidencePath)}>{i.kind === 'retail_above_sold' ? L.soldEvidence : i.kind === 'two_dimm_ceiling' ? 'AMD' : L.watchRestock} →</a></>
+              <>{uniqueSkus(i.rows).length > 0 && ' · '}<a href={localePath(locale, i.evidencePath)}>{i.kind === 'retail_above_sold' ? L.soldEvidence : i.kind === 'two_dimm_ceiling' ? 'AMD' : L.watchRestock} →</a></>
             )}
             {i.gb !== null && i.kind !== 'two_dimm_ceiling' && <> · <a href={localePath(locale, `/market/${i.gb}gb/`)}>{i.gb} GB →</a></>}
           </p>

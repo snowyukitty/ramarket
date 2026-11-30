@@ -119,7 +119,7 @@ const tools: Array<[string, Parameters<typeof t>[1], string]> = [
     <h2 id="tools" class="text-2xl">{H.tools}</h2>
     <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {tools.map(([p, key, desc]) => (
-        <li><a href={p === '/guide/' ? p : localePath(locale, p)} class="block h-full border hairline p-4 no-underline hover:border-[var(--color-ink)]"><span class="font-semibold text-[var(--color-ink)]">{t(locale, key)}</span><span class="mt-1 block text-sm text-[var(--color-ink-soft)]">{desc}</span></a></li>
+        <li><a href={localePath(locale, p)} class="block h-full border hairline p-4 no-underline hover:border-[var(--color-ink)]"><span class="font-semibold text-[var(--color-ink)]">{t(locale, key)}</span><span class="mt-1 block text-sm text-[var(--color-ink-soft)]">{desc}</span></a></li>
       ))}
     </ul>
   </section>

@@ -29,6 +29,10 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
+  /* Latin punctuation (’ “ ”) must not fall back to a full-width CJK glyph. */
+  :lang(en):not(h1, h2, h3) {
+    font-family: system-ui, 'Segoe UI', 'Helvetica Neue', Arial, var(--font-sans);
+  }
   :lang(ja) {
     font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', var(--font-sans);
   }
