@@ -186,7 +186,9 @@ export function coverage(view: MarketView): Coverage {
     for (const store of stores) {
       const sold = view.rows.filter((r) => r.sku.sku_id === sku && r.obs.store_key === store && r.segment === 'sold_comp');
       const listings = view.current.filter((r) => r.sku.sku_id === sku && r.obs.store_key === store && r.obs.kind === 'listing').sort(latestFirst);
-      const latest = listings[0] ?? null;
+      // A listing that has ended is no longer something to watch: prefer any live one.
+      const live = listings.filter((r) => r.obs.availability !== 'ended');
+      const latest = (live.length ? live : listings)[0] ?? null;
       let state: CellState = 'none';
       if (latest) state = latest.obs.availability === 'in_stock' ? 'in_stock' : latest.obs.availability === 'out_of_stock' ? 'out_of_stock' : 'unknown';
       else if (sold.length) state = 'sold';

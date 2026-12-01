@@ -121,6 +121,14 @@ describe('watch board', () => {
     expect(sold?.soldCount).toBe(1);
   });
 
+  it('a later ended listing does not hide a live one in the same cell', () => {
+    const s = golden();
+    add(s, 2, { offer_key: 'f_00000000000000e1', observed_at: '2026-11-29T16:00:00+09:00', availability: 'ended' });
+    const cell = coverage(buildView(s, null, contracts)).cells['KF556C40BBK2-128']?.['yahoo_flea_market'];
+    expect(cell?.state).toBe('in_stock');
+    expect(cell?.row?.knownMinor).toBe(265000);
+  });
+
   it('restock list groups by capacity, ranks exact totals and separates unconfirmed ones', () => {
     const s = golden();
     (s.observations[0] as Observation).availability = 'out_of_stock';

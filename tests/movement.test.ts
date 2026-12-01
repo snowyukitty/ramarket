@@ -41,6 +41,14 @@ describe('movement', () => {
     expect(m?.previous.obs.availability).toBe('out_of_stock');
   });
 
+  it('an ended listing is reported as ended, without a price comparison', () => {
+    const s = again(golden(), { observed_at: LATER, availability: 'ended' });
+    const [m] = changes(view(s));
+    expect(m?.stock).toBe('ended');
+    expect(m?.deltaMinor).toBeNull();
+    expect(movementSummary(view(s)).ended).toBe(1);
+  });
+
   it('does not compare a known subtotal against an exact total', () => {
     const s = again(golden(), { observed_at: LATER, shipping_state: 'unknown', item_subtotal_minor: 400000 });
     const [m] = movements(view(s));

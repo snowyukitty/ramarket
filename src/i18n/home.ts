@@ -1,7 +1,7 @@
 import type { Locale } from './index.ts';
 
 const zh = {
-  statusLine: '本期在 {stores} 個通路觀測 {n} 筆；零售通路中，{inStock}／{offers} 個商品在觀測時有貨。',
+  statusLine: '最新紀錄涵蓋 {stores} 個通路的 {n} 個商品與成交；零售通路中，{inStock}／{offers} 個商品在觀測時有貨。',
   glance: '各容量一覽',
   glanceNote: '每張卡只放決策前要先知道的數字；完整表格與圖表請進入各容量頁。',
   inStockOf: '{a}／{b} 個零售商品觀測時有貨',
@@ -36,7 +36,7 @@ const zh = {
 type HomeLabels = Record<keyof typeof zh, string>;
 
 const ja: HomeLabels = {
-  statusLine: '今回は {stores} 販売先で {n} 件を観測。小売では {inStock}／{offers} 商品が観測時に在庫ありでした。',
+  statusLine: '最新の記録は {stores} 販売先の {n} 件（商品・成約）。小売では {inStock}／{offers} 商品が観測時に在庫ありでした。',
   glance: '容量別の要点',
   glanceNote: '各カードには判断前に知るべき数字だけを載せています。表とグラフは容量別ページへ。',
   inStockOf: '小売 {a}／{b} 商品が観測時在庫あり',
@@ -69,7 +69,7 @@ const ja: HomeLabels = {
 };
 
 const en: HomeLabels = {
-  statusLine: 'This snapshot holds {n} {n:observation|observations} from {stores} {stores:store|stores}; at retail, {inStock} of {offers} {offers:offer was|offers were} in stock when observed.',
+  statusLine: 'The latest record covers {n} {n:offer or sale|offers and sales} from {stores} {stores:store|stores}; at retail, {inStock} of {offers} {offers:offer was|offers were} in stock when observed.',
   glance: 'At a glance, by capacity',
   glanceNote: 'Each card carries only the numbers to know first; tables and charts are on the capacity pages.',
   inStockOf: '{a} of {b} retail {b:offer|offers} in stock when observed',

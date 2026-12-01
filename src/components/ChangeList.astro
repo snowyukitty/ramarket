@@ -28,6 +28,7 @@ const textLang = locale === 'en' ? 'en' : 'ja';
 function tag(m: Move): { label: string; tone: string } | null {
   if (m.stock === 'restocked') return { label: C.restocked, tone: 'bg-[#A6402B] text-white' };
   if (m.stock === 'sold_out') return { label: C.soldOut, tone: 'bg-[var(--color-slate)] text-white' };
+  if (m.stock === 'ended') return { label: C.ended, tone: 'border border-dashed hairline' };
   if ((m.deltaMinor ?? 0) < 0) return { label: C.cheaper, tone: 'bg-[var(--color-indigo)] text-white' };
   if ((m.deltaMinor ?? 0) > 0) return { label: C.dearer, tone: 'border hairline' };
   return null;
@@ -73,7 +74,7 @@ function delta(m: Move): string | null {
                 <ObsBadge row={m.current} locale={locale} generatedAt={view.generatedAt} />
               </p>
               {m.deltaMinor !== null && !m.exact && m.deltaMinor !== 0 && <p class="mt-1 text-xs text-[var(--color-slate)]">{C.subtotalNote}</p>}
-              {m.deltaMinor === null && <p class="mt-1 text-xs text-[var(--color-slate)]">{C.notComparable}</p>}
+              {m.deltaMinor === null && m.stock !== 'ended' && <p class="mt-1 text-xs text-[var(--color-slate)]">{C.notComparable}</p>}
               {url && <p class="mt-2 text-right text-sm"><a href={url} rel="noopener noreferrer nofollow" target="_blank">{I.openStore} ↗</a></p>}
             </li>
           );

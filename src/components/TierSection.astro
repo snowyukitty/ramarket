@@ -18,7 +18,8 @@ interface Props {
 const { locale, gb, figStart, linkToTier = false } = Astro.props;
 const data = siteData();
 const { view } = data;
-const tierRows = byTierRows(view.rows, gb);
+// Each offer in its latest state; full history stays on the part dossiers.
+const tierRows = byTierRows(view.current, gb);
 const k = kpis(view, gb);
 const spread = spreadBp(view, gb);
 const asOf = formatDateJst(view.generatedAt);
