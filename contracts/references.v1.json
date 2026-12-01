@@ -27,20 +27,44 @@
       "status": "pending_verification"
     },
     {
+      "ref_id": "ref_crucial_ddr5_5600_32gb",
+      "kind": "manufacturer_spec",
+      "publisher": "Crucial",
+      "url": "https://www.crucial.jp/memory/ddr5/ct2k32g56c46u5",
+      "checked_on": "2026-12-01",
+      "status": "verified"
+    },
+    {
       "ref_id": "ref_crucial_ddr5_5600_64gb",
       "kind": "manufacturer_spec",
       "publisher": "Crucial",
       "url": "https://www.crucial.jp/memory/ddr5/ct2k64g56c46u5",
-      "checked_on": null,
-      "status": "pending_verification"
+      "checked_on": "2026-12-01",
+      "status": "verified"
+    },
+    {
+      "ref_id": "ref_crucial_pro_ddr5_5600_32gb",
+      "kind": "manufacturer_spec",
+      "publisher": "Crucial",
+      "url": "https://www.crucial.jp/memory/ddr5/cp2k32g56c46u5",
+      "checked_on": "2026-12-01",
+      "status": "verified"
+    },
+    {
+      "ref_id": "ref_crucial_pro_ddr5_5600_48gb",
+      "kind": "manufacturer_spec",
+      "publisher": "Crucial",
+      "url": "https://www.crucial.jp/memory/ddr5/cp2k48g56c46u5",
+      "checked_on": "2026-12-01",
+      "status": "verified"
     },
     {
       "ref_id": "ref_crucial_pro_ddr5_5600_64gb",
       "kind": "manufacturer_spec",
       "publisher": "Crucial",
       "url": "https://www.crucial.jp/memory/ddr5/cp2k64g56c46u5",
-      "checked_on": null,
-      "status": "pending_verification"
+      "checked_on": "2026-12-01",
+      "status": "verified"
     },
     {
       "ref_id": "ref_kingston_kf556c40bbk2_128_datasheet",

@@ -11,7 +11,7 @@ interface Props {
   caption: string;
 }
 const { rows, locale, generatedAt, caption } = Astro.props;
-const sorted = [...rows].sort((a, b) => a.sku.kit_gb - b.sku.kit_gb || a.perGbHundredths - b.perGbHundredths);
+const sorted = [...rows].sort((a, b) => a.sku.kit_gb - b.sku.kit_gb || a.perGbHundredths - b.perGbHundredths || Date.parse(b.obs.observed_at) - Date.parse(a.obs.observed_at));
 const storeName = (r: Row) => (locale === 'en' ? r.store.name_en : r.store.name_ja);
 const price = (r: Row) => (r.obs.currency === 'USD' ? usd(r.knownMinor) : yen(r.landedMinor ?? r.knownMinor));
 ---

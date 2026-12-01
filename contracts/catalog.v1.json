@@ -130,16 +130,23 @@
       "rated": {
         "speed_mts": 5600,
         "cas": 46,
-        "timings": null,
-        "voltage_mv": null,
+        "timings": "46-45-45",
+        "voltage_mv": 1100,
         "profile": "jedec"
       },
-      "jedec": null,
+      "jedec": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": "46-45-45",
+        "voltage_mv": 1100
+      },
       "heatspreader": true,
       "rgb": false,
       "pcb_sides": null,
-      "spec_status": "pending",
-      "refs": []
+      "spec_status": "verified",
+      "refs": [
+        "ref_crucial_pro_ddr5_5600_48gb"
+      ]
     },
     {
       "sku_id": "CP2K32G56C46U5",
@@ -153,16 +160,23 @@
       "rated": {
         "speed_mts": 5600,
         "cas": 46,
-        "timings": null,
-        "voltage_mv": null,
+        "timings": "46-45-45",
+        "voltage_mv": 1100,
         "profile": "jedec"
       },
-      "jedec": null,
+      "jedec": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": "46-45-45",
+        "voltage_mv": 1100
+      },
       "heatspreader": true,
       "rgb": false,
       "pcb_sides": null,
-      "spec_status": "pending",
-      "refs": []
+      "spec_status": "verified",
+      "refs": [
+        "ref_crucial_pro_ddr5_5600_32gb"
+      ]
     },
     {
       "sku_id": "CT2K32G56C46U5",
@@ -176,16 +190,23 @@
       "rated": {
         "speed_mts": 5600,
         "cas": 46,
-        "timings": null,
-        "voltage_mv": null,
+        "timings": "46-45-45",
+        "voltage_mv": 1100,
         "profile": "jedec"
       },
-      "jedec": null,
+      "jedec": {
+        "speed_mts": 5600,
+        "cas": 46,
+        "timings": "46-45-45",
+        "voltage_mv": 1100
+      },
       "heatspreader": false,
       "rgb": false,
       "pcb_sides": null,
       "spec_status": "pending",
-      "refs": []
+      "refs": [
+        "ref_crucial_ddr5_5600_32gb"
+      ]
     },
     {
       "sku_id": "CMK64GX5M2D5600Z40",
