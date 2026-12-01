@@ -34,6 +34,10 @@ RAMARKET_DATA_DIR=.tmp/preview-data npm run build    # preview build from fixtur
   change them deliberately, with tests, and note the change in the commit message.
 - Icons, favicons and OG images come from the shared icon toolchain (IconFlow; the OG card is
   codebrush source in `brand/og-card.mjs`), never hand-edited. Regenerate per `docs/brand.md`.
+- Snapshots are cumulative. Anything that describes the present (cards, tier tables, figures,
+  counts) reads `view.current`, one latest row per offer; `view.rows` is the full history
+  (part dossiers, sales, the change list in `src/lib/movement.ts`).
+- English counts use `fill()`'s `{n:one|other}` form; `tests/plural.test.ts` rejects "1 offers".
 - Guide copy lives in `src/i18n/guides/`; ja/en must keep the zh-Hant structure and spec tokens
   (`tests/guides.test.ts`).
 - Stage explicit paths; never commit `.tmp/`, `dist/`, `node_modules/` or `mcps/`.
