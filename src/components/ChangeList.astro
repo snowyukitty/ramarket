@@ -5,7 +5,7 @@
 import ObsBadge from './ObsBadge.astro';
 import { changesLabels } from '../i18n/changes.ts';
 import { insightLabels } from '../i18n/insights.ts';
-import { formatJst, localePath, priceText, yen, type Locale } from '../i18n/index.ts';
+import { formatJst, localePath, priceText, usd, yen, type Locale } from '../i18n/index.ts';
 import { fill } from '../i18n/pages.ts';
 import { outboundUrl, type MarketView } from '../lib/selectors.ts';
 import { changes, movementSummary, type Move } from '../lib/movement.ts';
@@ -35,8 +35,10 @@ function tag(m: Move): { label: string; tone: string } | null {
 }
 function delta(m: Move): string | null {
   if (m.deltaMinor === null || m.deltaMinor === 0) return null;
-  const pct = Math.round((Math.abs(m.deltaMinor) / (m.previous.landedMinor ?? m.previous.knownMinor)) * 1000) / 10;
-  return `${m.deltaMinor < 0 ? '▼ −' : '▲ +'}${yen(Math.abs(m.deltaMinor))} (${pct}%)`;
+  const base = m.previous.landedMinor ?? m.previous.knownMinor;
+  const amount = m.current.obs.currency === 'USD' ? usd(Math.abs(m.deltaMinor)) : yen(Math.abs(m.deltaMinor));
+  const pct = base > 0 ? ` (${Math.round((Math.abs(m.deltaMinor) / base) * 1000) / 10}%)` : '';
+  return `${m.deltaMinor < 0 ? '▼ −' : '▲ +'}${amount}${pct}`;
 }
 ---
 <section id="changes" aria-labelledby="changes-title">

@@ -69,7 +69,7 @@ const ja: HomeLabels = {
 };
 
 const en: HomeLabels = {
-  statusLine: 'The latest record covers {n} {n:offer or sale|offers and sales} from {stores} {stores:store|stores}; at retail, {inStock} of {offers} {offers:offer was|offers were} in stock when observed.',
+  statusLine: 'The latest record covers {n} {n:offer or sale|offers and sales} from {stores} {stores:store|stores}; at retail, {inStock} of {offers} {offers:offer|offers} {inStock:was|were} in stock when observed.',
   glance: 'At a glance, by capacity',
   glanceNote: 'Each card carries only the numbers to know first; tables and charts are on the capacity pages.',
   inStockOf: '{a} of {b} retail {b:offer|offers} in stock when observed',

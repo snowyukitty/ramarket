@@ -23,8 +23,8 @@ const cov = coverage(view);
 const restock = restockList(view);
 const stores = new Map(contracts.sources.stores.map((s) => [s.store_key, s]));
 const storeName = (k: string) => (locale === 'en' ? stores.get(k)?.name_en : stores.get(k)?.name_ja) ?? k;
-const COLOR = { in_stock: '#C8553D', out_of_stock: '#5B6770', unknown: '#C9C3B6', sold: '#2F4B7C', none: '#F7F5F0' } as const;
-const TEXT = { in_stock: '#FFFFFF', out_of_stock: '#FFFFFF', unknown: '#1B1F24', sold: '#FFFFFF', none: '#9AA0A6' } as const;
+const COLOR = { in_stock: '#C8553D', out_of_stock: '#5B6770', unknown: '#C9C3B6', ended: '#EDE9E0', sold: '#2F4B7C', none: '#F7F5F0' } as const;
+const TEXT = { in_stock: '#FFFFFF', out_of_stock: '#FFFFFF', unknown: '#1B1F24', ended: '#4A5058', sold: '#FFFFFF', none: '#9AA0A6' } as const;
 const CW = 128;
 const RH = 50;
 const LW = 210;
@@ -84,7 +84,7 @@ const H = HH + cov.skus.length * RH + 10;
       </svg>
     </div>
     <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[var(--color-ink-soft)]">
-      {(['in_stock', 'out_of_stock', 'unknown', 'sold'] as const).map((k) => (
+      {(['in_stock', 'out_of_stock', 'unknown', 'ended', 'sold'] as const).map((k) => (
         <li><svg width="14" height="12" aria-hidden="true"><rect width="14" height="12" rx="2" fill={COLOR[k]} /></svg> {L.cell[k]}</li>
       ))}
       <li>* {L.subtotal}</li>

@@ -49,6 +49,19 @@ describe('movement', () => {
     expect(movementSummary(view(s)).ended).toBe(1);
   });
 
+  it('a duplicate at the latest instant does not hide the change from the day before', () => {
+    const s = again(golden(), { observed_at: LATER, item_subtotal_minor: 497800 });
+    again(s, { observed_at: LATER, item_subtotal_minor: 497800 });
+    const [m] = changes(view(s));
+    expect(m?.deltaMinor).toBe(-20000);
+    expect(m?.previous.obs.observed_at).toBe('2026-11-29T15:30:00+09:00');
+  });
+
+  it('does not compare prices across different purchase quantities', () => {
+    const s = again(golden(), { observed_at: LATER, purchase_qty: 2 });
+    expect(movements(view(s))[0]?.deltaMinor).toBeNull();
+  });
+
   it('does not compare a known subtotal against an exact total', () => {
     const s = again(golden(), { observed_at: LATER, shipping_state: 'unknown', item_subtotal_minor: 400000 });
     const [m] = movements(view(s));

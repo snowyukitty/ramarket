@@ -129,6 +129,15 @@ describe('watch board', () => {
     expect(cell?.row?.knownMinor).toBe(265000);
   });
 
+  it('a cell whose listings all ended shows its sales, or "ended" when it has none', () => {
+    const s = golden();
+    (s.observations[2] as Observation).availability = 'ended';
+    const flea = coverage(buildView(s, null, contracts)).cells['KF556C40BBK2-128']?.['yahoo_flea_market'];
+    expect(flea?.state).toBe('ended');
+    add(s, 1, { store_key: 'yahoo_flea_market', sku_id: 'KF556C40BBK2-128', item_subtotal_minor: 240000 });
+    expect(coverage(buildView(s, null, contracts)).cells['KF556C40BBK2-128']?.['yahoo_flea_market']?.state).toBe('sold');
+  });
+
   it('restock list groups by capacity, ranks exact totals and separates unconfirmed ones', () => {
     const s = golden();
     (s.observations[0] as Observation).availability = 'out_of_stock';

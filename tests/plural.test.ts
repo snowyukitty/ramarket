@@ -20,6 +20,12 @@ describe('fill', () => {
     expect(fill('{a} and {b}', { a: 'x' })).toBe('x and ');
   });
 
+  it('the English status line agrees with the in-stock count, not the offer count', () => {
+    const t = homeLabels('en').statusLine;
+    expect(fill(t, { n: 9, stores: 3, inStock: 1, offers: 4 })).toContain('1 of 4 offers was in stock');
+    expect(fill(t, { n: 9, stores: 3, inStock: 2, offers: 4 })).toContain('2 of 4 offers were in stock');
+  });
+
   it('English templates never print a singular count with a plural noun', () => {
     const all = [...strings(insightLabels('en')), ...strings(pageLabels('en')), ...strings(homeLabels('en')), ...strings(changesLabels('en'))];
     const vars = new Proxy({}, { get: () => 1 }) as Record<string, number>;

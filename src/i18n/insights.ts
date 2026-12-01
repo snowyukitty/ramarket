@@ -27,7 +27,7 @@ interface Pack {
   watchFeedDesc: string;
   watchCadence: string;
   watchCadenceBody: string;
-  cell: Record<'in_stock' | 'out_of_stock' | 'unknown' | 'sold' | 'none', string>;
+  cell: Record<'in_stock' | 'out_of_stock' | 'unknown' | 'ended' | 'sold' | 'none', string>;
   openStore: string;
   noLink: string;
   nav: string;
@@ -85,7 +85,7 @@ const zh: Pack = {
   watchFeedDesc: '每份新快照都會出現在 Atom feed，可用任何 RSS 閱讀器訂閱。',
   watchCadence: '更新方式',
   watchCadenceBody: '價格由人工整理後發布，沒有自動爬取，也沒有固定的更新頻率。每筆的核驗方式（實頁核驗、搜尋核驗等）以證據等級標示；每格與每筆都標示觀測日期，未重新核對的項目保留原本的日期。',
-  cell: { in_stock: '觀測時有貨', out_of_stock: '觀測時缺貨', unknown: '庫存不明', sold: '僅成交', none: '' },
+  cell: { in_stock: '觀測時有貨', out_of_stock: '觀測時缺貨', unknown: '庫存不明', ended: '刊登已結束', sold: '僅成交', none: '' },
   openStore: '開啟賣場',
   noLink: '個人賣場不提供連結',
   nav: '監控',
@@ -143,7 +143,7 @@ const ja: Pack = {
   watchFeedDesc: '新しいスナップショットは Atom フィードに掲載されます。',
   watchCadence: '更新方法',
   watchCadenceBody: '価格は人手で整理してから公開します。自動収集はせず、更新頻度も固定ではありません。各行の確認方法（販売ページ確認・検索結果確認など）は証拠グレードで示し、各セル・各行に観測日を表示します。再確認していない項目は元の日付のままです。',
-  cell: { in_stock: '観測時在庫あり', out_of_stock: '観測時在庫なし', unknown: '在庫不明', sold: '成約のみ', none: '' },
+  cell: { in_stock: '観測時在庫あり', out_of_stock: '観測時在庫なし', unknown: '在庫不明', ended: '出品終了', sold: '成約のみ', none: '' },
   openStore: '販売ページ',
   noLink: '個人出品のためリンクなし',
   nav: '監視',
@@ -201,7 +201,7 @@ const en: Pack = {
   watchFeedDesc: 'Every new snapshot appears in the Atom feed.',
   watchCadence: 'How updates happen',
   watchCadenceBody: 'Prices are compiled by hand before publication, with no automated collection and no fixed schedule. How each row was checked (page or search verified, and so on) is shown by its evidence grade; every cell and row shows its observation date, and items not re-checked keep their old date.',
-  cell: { in_stock: 'In stock when seen', out_of_stock: 'Out when seen', unknown: 'Stock unknown', sold: 'Sales only', none: '' },
+  cell: { in_stock: 'In stock when seen', out_of_stock: 'Out when seen', unknown: 'Stock unknown', ended: 'Listing ended', sold: 'Sales only', none: '' },
   openStore: 'Open store',
   noLink: 'No link for personal listings',
   nav: 'Watch',

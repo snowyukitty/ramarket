@@ -149,7 +149,7 @@ export function deriveInsights(view: MarketView, contracts: Contracts, tiers: re
 
 // --- watch board ---------------------------------------------------------------
 
-export type CellState = 'in_stock' | 'out_of_stock' | 'unknown' | 'sold' | 'none';
+export type CellState = 'in_stock' | 'out_of_stock' | 'unknown' | 'ended' | 'sold' | 'none';
 
 export interface CoverageCell {
   /** State of the single latest listing observation (or 'sold' when only sales exist). */
@@ -186,13 +186,16 @@ export function coverage(view: MarketView): Coverage {
     for (const store of stores) {
       const sold = view.rows.filter((r) => r.sku.sku_id === sku && r.obs.store_key === store && r.segment === 'sold_comp');
       const listings = view.current.filter((r) => r.sku.sku_id === sku && r.obs.store_key === store && r.obs.kind === 'listing').sort(latestFirst);
-      // A listing that has ended is no longer something to watch: prefer any live one.
+      // A listing that has ended is no longer something to watch: prefer any live
+      // one, then the store's sales, and say "ended" only when nothing else is left.
       const live = listings.filter((r) => r.obs.availability !== 'ended');
-      const latest = (live.length ? live : listings)[0] ?? null;
+      const latest = live[0] ?? null;
       let state: CellState = 'none';
+      let row: Row | null = latest;
       if (latest) state = latest.obs.availability === 'in_stock' ? 'in_stock' : latest.obs.availability === 'out_of_stock' ? 'out_of_stock' : 'unknown';
-      else if (sold.length) state = 'sold';
-      rowCells[store] = { state, row: latest ?? [...sold].sort(latestFirst)[0] ?? null, soldCount: sold.length };
+      else if (sold.length) { state = 'sold'; row = [...sold].sort(latestFirst)[0] ?? null; }
+      else if (listings.length) { state = 'ended'; row = listings[0] ?? null; }
+      rowCells[store] = { state, row, soldCount: sold.length };
     }
     cells[sku] = rowCells;
   }

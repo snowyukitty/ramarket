@@ -48,7 +48,7 @@ export function compareRows(previous: Row, current: Row): Move {
     before === 'out' && now === 'in' ? 'restocked' : before === 'in' && now === 'out' ? 'sold_out' : now === 'ended' && before !== 'ended' ? 'ended' : null;
   let deltaMinor: number | null = null;
   let exact = false;
-  if (now !== 'ended' && previous.obs.currency === current.obs.currency) {
+  if (now !== 'ended' && previous.obs.currency === current.obs.currency && previous.obs.purchase_qty === current.obs.purchase_qty) {
     if (previous.landedMinor !== null && current.landedMinor !== null) {
       deltaMinor = current.landedMinor - previous.landedMinor;
       exact = true;
@@ -73,8 +73,10 @@ export function movements(view: MarketView): Move[] {
     if (list.length < 2) continue;
     list.sort(order);
     const current = list[list.length - 1] as Row;
-    const previous = list[list.length - 2] as Row;
-    if (time(previous) === time(current)) continue; // same instant: not a movement
+    // The previous observation is the latest one strictly earlier in time, so a
+    // duplicate at the same instant cannot hide a real change from the day before.
+    const previous = list.findLast((r) => time(r) < time(current));
+    if (!previous) continue;
     out.push(compareRows(previous, current));
   }
   return out;

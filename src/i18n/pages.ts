@@ -2,7 +2,7 @@ import type { Locale } from './index.ts';
 
 const zh = {
   tierTitle: '{gb} GB DDR5 桌上型記憶體',
-  tierLede: '這個容量級距在本快照中的所有觀測：目前狀態只採用每個商品最新的一筆，成交紀錄則全部保留。',
+  tierLede: '這個容量級距的每個商品，以最新一次觀測呈現；成交紀錄全部保留。各商品的完整歷史在型號頁。',
   soldTitle: '成交紀錄',
   soldLede: '只收錄確認成交且知道最終價格的紀錄。有日期的成交畫在時間軸上，日期不明的成交只放在分布條中。',
   soldTimeline: '成交時間軸',
@@ -54,7 +54,7 @@ type PageLabels = Record<keyof typeof zh, string>;
 
 const ja: PageLabels = {
   tierTitle: '{gb} GB DDR5 デスクトップ用メモリ',
-  tierLede: 'この容量帯のスナップショット内の全観測。現在の状態は各商品の最新観測のみを使い、成約記録はすべて残します。',
+  tierLede: 'この容量帯の各商品を最新の観測で表示し、成約記録はすべて残します。各商品の全履歴は型番ページにあります。',
   soldTitle: '成約記録',
   soldLede: '成約が確認でき、最終価格が分かる記録のみを掲載します。日付のある成約は時系列に、日付不明の成約は分布バーにのみ表示します。',
   soldTimeline: '成約の時系列',
@@ -104,7 +104,7 @@ const ja: PageLabels = {
 
 const en: PageLabels = {
   tierTitle: '{gb} GB DDR5 desktop memory',
-  tierLede: 'Every observation in this capacity tier. Current state uses only each offer’s latest observation; sales are all kept.',
+  tierLede: 'Each offer in this capacity tier at its latest observation; every sale is kept. Full history is on each part page.',
   soldTitle: 'Confirmed sales',
   soldLede: 'Only sales that were confirmed and have a known final price. Dated sales are plotted over time; undated sales appear only in the distribution strip.',
   soldTimeline: 'Sales over time',
