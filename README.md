@@ -27,10 +27,15 @@ the capacity pages; part dossiers below those. See
 | `src/` | Astro site, build-time SVG figures, Svelte islands |
 | `scripts/` | Snapshot ingest (Gate 2) and publish-safety checks |
 | `tests/` | Contract, ingest, calculator, freshness and leak tests |
-| `docs/` | Information design and chunking rules; [brand and icons](docs/brand.md) |
+| `docs/` | [Information design](docs/information-design.md) and chunking rules; [brand and icons](docs/brand.md); the [SSD extension plan](docs/ssd-plan.md) (proposal) |
 | `master.svg`, `iconflow.toml`, `master-review.json`, `casebook/` | Approved site mark, its IconFlow brief and review receipt |
 | `brand/` | Outlined wordmark and taglines, and the codebrush source of the Open Graph card |
 | `public/` | Shipped favicons, web manifest and `og.png` (generated; see docs/brand.md) |
+
+Snapshots are cumulative: each one carries every earlier observation unchanged, and the
+site reads each offer in its latest state. The watch board lists what changed since each
+offer's previous observation (restocked, sold out, listing ended, cheaper, dearer), with
+both dated rows.
 
 Snapshots are produced by an upstream, operator-attested research workflow and enter
 this repository only through `npm run ingest`, which validates the schema, the
