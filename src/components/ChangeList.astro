@@ -1,0 +1,84 @@
+---
+// Offers whose stock or price moved between their two latest observations.
+// Each row shows both observations with their dates: the change is evidence,
+// not a forecast.
+import ObsBadge from './ObsBadge.astro';
+import { changesLabels } from '../i18n/changes.ts';
+import { insightLabels } from '../i18n/insights.ts';
+import { formatJst, localePath, priceText, yen, type Locale } from '../i18n/index.ts';
+import { fill } from '../i18n/pages.ts';
+import { outboundUrl, type MarketView } from '../lib/selectors.ts';
+import { changes, movementSummary, type Move } from '../lib/movement.ts';
+import type { Contracts } from '../lib/types.ts';
+
+interface Props {
+  view: MarketView;
+  contracts: Contracts;
+  locale: Locale;
+}
+const { view, contracts, locale } = Astro.props;
+const C = changesLabels(locale);
+const I = insightLabels(locale);
+const list = changes(view);
+const sum = movementSummary(view);
+const stores = new Map(contracts.sources.stores.map((s) => [s.store_key, s]));
+const storeName = (k: string) => (locale === 'en' ? stores.get(k)?.name_en : stores.get(k)?.name_ja) ?? k;
+const textLang = locale === 'en' ? 'en' : 'ja';
+
+function tag(m: Move): { label: string; tone: string } | null {
+  if (m.stock === 'restocked') return { label: C.restocked, tone: 'bg-[#A6402B] text-white' };
+  if (m.stock === 'sold_out') return { label: C.soldOut, tone: 'bg-[var(--color-slate)] text-white' };
+  if ((m.deltaMinor ?? 0) < 0) return { label: C.cheaper, tone: 'bg-[var(--color-indigo)] text-white' };
+  if ((m.deltaMinor ?? 0) > 0) return { label: C.dearer, tone: 'border hairline' };
+  return null;
+}
+function delta(m: Move): string | null {
+  if (m.deltaMinor === null || m.deltaMinor === 0) return null;
+  const pct = Math.round((Math.abs(m.deltaMinor) / (m.previous.landedMinor ?? m.previous.knownMinor)) * 1000) / 10;
+  return `${m.deltaMinor < 0 ? '▼ −' : '▲ +'}${yen(Math.abs(m.deltaMinor))} (${pct}%)`;
+}
+---
+<section id="changes" aria-labelledby="changes-title">
+  <h2 id="changes-title" class="text-2xl">{C.title}</h2>
+  <p class="mt-1 text-sm text-[var(--color-ink-soft)]">{C.lede}</p>
+  {sum.reobserved === 0 ? (
+    <p class="mt-4 border border-dashed hairline p-4 text-sm text-[var(--color-ink-soft)]">{C.firstLook}</p>
+  ) : list.length === 0 ? (
+    <p class="mt-4 border hairline p-4 text-sm">{C.none}</p>
+  ) : (
+    <>
+      <p class="mt-3 text-sm">{fill(C.summary, sum)}</p>
+      <ul class="mt-3 grid gap-3 md:grid-cols-2">
+        {list.map((m) => {
+          const t = tag(m);
+          const d = delta(m);
+          const url = outboundUrl(m.current);
+          return (
+            <li class="border hairline p-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <p class="min-w-0">
+                  {t && <span class={`mr-2 inline-block rounded px-2 py-0.5 text-xs font-semibold ${t.tone}`}>{t.label}</span>}
+                  <a href={localePath(locale, `/sku/${m.current.sku.sku_id.toLowerCase()}/`)} lang="en" class="num font-semibold">{m.current.sku.sku_id}</a>
+                </p>
+                <span class="text-sm" lang={textLang}>{storeName(m.current.obs.store_key)}</span>
+              </div>
+              <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                <dt class="text-xs text-[var(--color-ink-soft)]">{C.previous}</dt>
+                <dd class="num">{priceText(m.previous).text} · {C.stock[m.previous.obs.availability]} · <time class="text-xs text-[var(--color-ink-soft)]" datetime={m.previous.obs.observed_at}>{formatJst(m.previous.obs.observed_at, locale)}</time></dd>
+                <dt class="text-xs text-[var(--color-ink-soft)]">{C.latest}</dt>
+                <dd class="num">{priceText(m.current).text} · {C.stock[m.current.obs.availability]} · <time class="text-xs text-[var(--color-ink-soft)]" datetime={m.current.obs.observed_at}>{formatJst(m.current.obs.observed_at, locale)}</time></dd>
+              </dl>
+              <p class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span class="num font-semibold">{d ?? ''}</span>
+                <ObsBadge row={m.current} locale={locale} generatedAt={view.generatedAt} />
+              </p>
+              {m.deltaMinor !== null && !m.exact && m.deltaMinor !== 0 && <p class="mt-1 text-xs text-[var(--color-slate)]">{C.subtotalNote}</p>}
+              {m.deltaMinor === null && <p class="mt-1 text-xs text-[var(--color-slate)]">{C.notComparable}</p>}
+              {url && <p class="mt-2 text-right text-sm"><a href={url} rel="noopener noreferrer nofollow" target="_blank">{I.openStore} ↗</a></p>}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  )}
+</section>

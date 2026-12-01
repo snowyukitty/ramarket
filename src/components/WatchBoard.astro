@@ -1,6 +1,7 @@
 ---
 // /watch/: tracking matrix (SVG heatmap), restock checklist, feed and cadence.
 import Base from '../layouts/Base.astro';
+import ChangeList from './ChangeList.astro';
 import InsightCards from './InsightCards.astro';
 import ObsBadge from './ObsBadge.astro';
 import { TIERS } from '../data/site.ts';
@@ -39,6 +40,8 @@ const H = HH + cov.skus.length * RH + 10;
     <h2 class="rule-top mt-8 pt-4 text-2xl">{L.title}</h2>
     <p class="mt-1 text-xs text-[var(--color-ink-soft)]">{L.lede} {L.disclaimer}</p>
     <div class="mt-4"><InsightCards insights={deriveInsights(view, contracts, TIERS)} locale={locale} /></div>
+
+    <div class="rule-top mt-10 pt-4"><ChangeList view={view} contracts={contracts} locale={locale} /></div>
 
     <h2 class="rule-top mt-10 pt-4 text-2xl">{L.watchCoverage}</h2>
     <p class="mt-1 text-sm text-[var(--color-ink-soft)]">{L.watchCoverageDesc}</p>

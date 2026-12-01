@@ -13,6 +13,8 @@ import { homeLabels } from '../i18n/home.ts';
 import { fill } from '../i18n/pages.ts';
 import { formatDateJst, formatJst, localePath, man, t, yen, type Locale } from '../i18n/index.ts';
 import { tierSummary } from '../lib/selectors.ts';
+import { movementSummary } from '../lib/movement.ts';
+import { changesLabels } from '../i18n/changes.ts';
 import type { Row } from '../lib/selectors.ts';
 
 interface Props {
@@ -28,6 +30,8 @@ const insights = deriveInsights(view, data.contracts, TIERS);
 const stores = new Set(view.rows.map((r) => r.obs.store_key)).size;
 const offers = tiers.reduce((a, s) => a + s.retailOffers, 0);
 const inStock = tiers.reduce((a, s) => a + s.retailInStock, 0);
+const CH = changesLabels(locale);
+const moved = movementSummary(view);
 const price = (r: Row | null) => (r ? yen(r.landedMinor ?? r.knownMinor) : H.noData);
 const perGb = (r: Row | null) => (r ? fill(H.perGb, { v: yen(Math.round(r.perGbHundredths / 100)) }) : '');
 const tools: Array<[string, Parameters<typeof t>[1], string]> = [
@@ -44,6 +48,7 @@ const tools: Array<[string, Parameters<typeof t>[1], string]> = [
     <p class="kicker num">{t(locale, 'snapshot.generated')} · <time datetime={view.generatedAt}>{formatJst(view.generatedAt, locale)}</time></p>
     <h1 class="mt-2 text-3xl leading-tight sm:text-4xl">{t(locale, 'home.title')}</h1>
     <p class="mt-4 max-w-3xl text-lg leading-relaxed">{fill(H.statusLine, { n: data.observationCount, stores, inStock, offers })}</p>
+    {moved.changed > 0 && <p class="mt-3 max-w-3xl text-sm leading-relaxed">{fill(CH.homeLine, moved)} <a href={`${localePath(locale, '/watch/')}#changes`}>{CH.homeLink} →</a></p>}
     <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--color-ink-soft)]">{t(locale, 'home.lede')}</p>
   </section>
 
