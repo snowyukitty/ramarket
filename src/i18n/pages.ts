@@ -137,7 +137,7 @@ const en: PageLabels = {
   compatNotListed: 'Not listed',
   compatSource: 'Source',
   compatDiagram: 'Single-module QVL ≠ kit QVL',
-  compatPopulation: '{n} DIMMs',
+  compatPopulation: '{n} {n:DIMM|DIMMs}',
   compatPending: 'QVLs for boards from other vendors are being checked against first-party sources and are not shown until verified.',
   dataTitle: 'Open data',
   dataLede: 'Each historical snapshot is an immutable JSON file under CC BY 4.0. One-off reference stores are not included in downloads.',
@@ -156,6 +156,15 @@ export function pageLabels(locale: Locale): PageLabels {
   return locale === 'ja' ? ja : locale === 'en' ? en : zh;
 }
 
+/**
+ * `{name}` inserts a value; `{name:one|other}` inserts the word that agrees with
+ * it (English only needs it: "1 offer", "2 offers"). The plural form follows the
+ * number itself, so a template cannot print "1 offers".
+ */
 export function fill(template: string, vars: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+  return template.replace(/\{(\w+)(?::([^{}|]*)\|([^{}]*))?\}/g, (_, k: string, one?: string, other?: string) => {
+    const v = vars[k];
+    if (one === undefined) return String(v ?? '');
+    return Number(v) === 1 ? one : (other ?? '');
+  });
 }

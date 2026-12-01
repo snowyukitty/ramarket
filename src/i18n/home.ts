@@ -69,16 +69,16 @@ const ja: HomeLabels = {
 };
 
 const en: HomeLabels = {
-  statusLine: 'This snapshot holds {n} observations from {stores} stores; at retail, {inStock} of {offers} offers were in stock when observed.',
+  statusLine: 'This snapshot holds {n} {n:observation|observations} from {stores} {stores:store|stores}; at retail, {inStock} of {offers} {offers:offer was|offers were} in stock when observed.',
   glance: 'At a glance, by capacity',
   glanceNote: 'Each card carries only the numbers to know first; tables and charts are on the capacity pages.',
-  inStockOf: '{a} of {b} retail offers in stock when observed',
+  inStockOf: '{a} of {b} retail {b:offer|offers} in stock when observed',
   allOos: 'Every retail offer was out of stock when observed',
   lowestInStock: 'Lowest in-stock retail',
   lowestListed: 'Lowest listed price when observed (then out of stock; reference only)',
   inStockUnknownLanded: 'In stock when observed, landed price unknown (known subtotal shown)',
   noRetail: 'No retail observations this time',
-  someUnknown: '{a} of {b} retail offers out of stock when observed; stock unknown for the rest',
+  someUnknown: '{a} of {b} retail {b:offer|offers} out of stock when observed; stock unknown for the rest',
   soldMedian: 'Median sold price',
   c2cMedian: 'Median secondhand asking',
   noData: '—',
